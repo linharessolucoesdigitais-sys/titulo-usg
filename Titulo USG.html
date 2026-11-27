@@ -1,0 +1,709 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Título USG — estudo para o título de Ultrassonografia em GO</title>
+<style>
+  :root{
+    --ink:#1b1f24; --muted:#5b6470; --line:#d9dee5; --bg:#f4f6f9; --card:#fff;
+    --pri:#0e6b75; --pri-soft:#e3f2f3; --ok:#0f7a4a; --ok-soft:#e7f5ee; --bad:#b3261e; --bad-soft:#fdecea;
+    --warn:#b4480c; --warn-soft:#fff1e6; --gine:#0f7a4a; --obst:#1f5fae; --mama:#b3261e; --fis:#6b3fa0; --rev:#7a7f87;
+  }
+  *{ box-sizing:border-box; }
+  html,body{ margin:0; background:var(--bg); color:var(--ink); font-family:"Segoe UI",Roboto,Arial,sans-serif; font-size:15px; line-height:1.45; }
+  header{ position:sticky; top:0; z-index:5; background:#1f2a35; color:#fff; display:flex; align-items:center; gap:14px; padding:10px 18px; flex-wrap:wrap; }
+  header h1{ font-size:18px; margin:0; font-weight:700; letter-spacing:.01em; }
+  header h1 small{ font-weight:400; opacity:.75; font-size:13px; margin-left:6px; }
+  header select{ font-size:14px; padding:5px 8px; border-radius:6px; border:0; }
+  header .esp{ flex:1; }
+  header .info{ font-size:13px; opacity:.85; }
+  main{ max-width:920px; margin:0 auto; padding:18px; }
+  .card{ background:var(--card); border:1px solid var(--line); border-radius:10px; padding:16px 18px; margin:0 0 14px; }
+  .card h2{ margin:0 0 6px; font-size:19px; }
+  .card h3{ margin:0 0 6px; font-size:16px; }
+  .muted{ color:var(--muted); } .small{ font-size:13px; }
+  .btn{ display:inline-block; font:inherit; font-size:14px; padding:8px 14px; border-radius:7px; border:1px solid var(--line); background:#fff; color:var(--ink); cursor:pointer; }
+  .btn:hover{ border-color:#aab3bf; }
+  .btn.pri{ background:var(--pri); border-color:var(--pri); color:#fff; }
+  .btn.pri:disabled{ opacity:.45; cursor:default; }
+  .btn.peq{ font-size:13px; padding:5px 10px; }
+  .linha{ display:flex; gap:10px; flex-wrap:wrap; align-items:center; }
+  .aviso{ padding:10px 14px; border-radius:8px; margin:0 0 14px; font-size:14px; background:var(--warn-soft); border:1px solid #f3cfb3; }
+  .aviso.ruim{ background:var(--bad-soft); border-color:#f1c3bf; color:var(--bad); }
+  .tag{ display:inline-block; font-size:12px; font-weight:700; padding:2px 8px; border-radius:20px; color:#fff; white-space:nowrap; }
+  .t-fis{ background:var(--fis);} .t-gine{ background:var(--gine);} .t-obst{ background:var(--obst);} .t-mama{ background:var(--mama);} .t-rev{ background:var(--rev);} .t-sim{ background:#8a6d1d;}
+  .nums{ display:flex; gap:12px; flex-wrap:wrap; margin:10px 0 4px; }
+  .num{ flex:1; min-width:120px; background:var(--bg); border-radius:8px; padding:10px 12px; }
+  .num b{ display:block; font-size:24px; }
+  .num span{ font-size:12px; color:var(--muted); text-transform:uppercase; letter-spacing:.03em; }
+  /* agenda */
+  .semana{ margin-bottom:16px; }
+  .semana h3{ font-size:15px; margin:0 0 6px; }
+  .dia{ display:grid; grid-template-columns:92px 1fr auto; gap:10px; align-items:center; padding:8px 10px; border-top:1px solid var(--line); background:#fff; }
+  .dia:first-of-type{ border-top:0; }
+  .dia.hoje{ background:var(--pri-soft); }
+  .dia .d{ font-weight:700; font-size:13px; }
+  .dia .d small{ display:block; font-weight:400; color:var(--muted); }
+  .dia .st{ font-size:12px; color:var(--muted); text-align:right; white-space:nowrap; }
+  .dia .st b.ok{ color:var(--ok);} .dia .st b.mal{ color:var(--bad);}
+  .lista{ border:1px solid var(--line); border-radius:10px; overflow:hidden; }
+  /* questão */
+  .q-topo{ display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:10px; flex-wrap:wrap; }
+  .prog{ height:6px; background:var(--line); border-radius:4px; overflow:hidden; margin-bottom:14px; }
+  .prog i{ display:block; height:100%; background:var(--pri); }
+  .enun{ font-size:16px; margin:0 0 14px; white-space:pre-line; }
+  .alt{ display:flex; gap:10px; align-items:flex-start; width:100%; text-align:left; font:inherit; padding:10px 12px; margin:0 0 8px; border:1.5px solid var(--line); border-radius:8px; background:#fff; cursor:pointer; }
+  .alt:hover{ border-color:#9fb0c0; }
+  .alt .l{ font-weight:700; min-width:20px; }
+  .alt.sel{ border-color:var(--pri); background:var(--pri-soft); }
+  .alt.certa{ border-color:var(--ok); background:var(--ok-soft); }
+  .alt.errada{ border-color:var(--bad); background:var(--bad-soft); }
+  .alt[disabled]{ cursor:default; color:var(--ink); }
+  .exp{ font-size:13.5px; margin:-4px 0 10px 32px; color:#33404d; }
+  .exp b.ok{ color:var(--ok);} .exp b.mal{ color:var(--bad);}
+  .coment{ background:var(--bg); border-radius:8px; padding:10px 12px; font-size:14px; margin-top:6px; }
+  .ref{ font-size:12.5px; color:var(--muted); margin-top:6px; }
+  .ref a{ color:var(--pri); }
+  .res-q{ border-top:1px solid var(--line); padding:12px 0; }
+  .res-q:first-child{ border-top:0; }
+  .marca{ font-weight:700; font-size:18px; margin-right:6px; }
+  .marca.ok{ color:var(--ok);} .marca.mal{ color:var(--bad);}
+  details summary{ cursor:pointer; color:var(--pri); font-size:14px; }
+  .chave{ display:inline-flex; gap:0; border:1px solid var(--line); border-radius:7px; overflow:hidden; }
+  .chave button{ font:inherit; font-size:13px; border:0; padding:6px 12px; background:#fff; cursor:pointer; }
+  .chave button.on{ background:var(--pri); color:#fff; }
+  /* resumo de estudo */
+  .estudo{ font-size:15.5px; line-height:1.55; }
+  .estudo h3{ font-size:17px; margin:20px 0 6px; color:#1f2a35; border-bottom:2px solid var(--pri-soft); padding-bottom:3px; }
+  .estudo h3:first-child{ margin-top:4px; }
+  .estudo p{ margin:0 0 9px; } .estudo ul,.estudo ol{ margin:0 0 10px; padding-left:22px; } .estudo li{ margin:0 0 4px; }
+  .estudo table{ margin:6px 0 12px; } .estudo td,.estudo th{ vertical-align:top; } .estudo th{ background:var(--bg); color:var(--ink); text-transform:none; font-size:13.5px; letter-spacing:0; }
+  .estudo .box{ border-radius:8px; padding:10px 14px; margin:10px 0 12px; border-left:5px solid; }
+  .estudo .box.prova{ background:#f2ecfa; border-color:#6b3fa0; } .estudo .box.cuidado{ background:var(--bad-soft); border-color:var(--bad); }
+  .estudo .box.dica{ background:var(--ok-soft); border-color:var(--ok); } .estudo .box.conta{ background:var(--pri-soft); border-color:var(--pri); }
+  .estudo .box b.t{ display:block; font-size:12.5px; text-transform:uppercase; letter-spacing:.04em; margin-bottom:3px; }
+  .estudo .fig{ text-align:center; margin:8px 0 12px; } .estudo .fig svg{ max-width:560px; width:100%; height:auto; }
+  .estudo .cap{ font-size:12.5px; color:var(--muted); text-align:center; }
+  .estudo .ref{ margin-top:16px; }
+  .modal{ position:fixed; inset:0; z-index:20; background:rgba(20,28,36,.55); display:flex; justify-content:center; align-items:flex-start; padding:18px; overflow:auto; }
+  .modal .card{ max-width:860px; width:100%; margin:0; }
+  .modal .topo{ position:sticky; top:-18px; background:#fff; padding:10px 0 8px; margin:-6px 0 8px; border-bottom:1px solid var(--line); z-index:1; }
+  .link-estudo{ font:inherit; font-size:13px; background:none; border:0; color:var(--pri); cursor:pointer; padding:0; text-decoration:underline; }
+  #toast{ position:fixed; bottom:18px; left:50%; transform:translateX(-50%); background:#1f2a35; color:#fff; padding:9px 16px; border-radius:8px; font-size:14px; opacity:0; transition:opacity .25s; pointer-events:none; }
+  #toast.on{ opacity:1; }
+  table{ border-collapse:collapse; width:100%; font-size:14px; }
+  th,td{ border-bottom:1px solid var(--line); padding:7px 8px; text-align:left; }
+  th{ font-size:12px; text-transform:uppercase; letter-spacing:.03em; color:var(--muted); }
+</style>
+</head>
+<body>
+<header>
+  <h1>Título USG <small>Ultrassonografia em GO · 2027</small></h1>
+  <select id="modos" title="Trocar de tela">
+    <option value="hoje">Hoje</option>
+    <option value="agenda">Agenda</option>
+    <option value="revisoes">Revisões</option>
+    <option value="desempenho">Desempenho</option>
+    <option value="problemas">Questões com problema</option>
+    <option value="provas">Provas antigas (CBR)</option>
+  </select>
+  <span class="esp"></span>
+  <span class="info" id="infoTopo"></span>
+</header>
+<main id="app"></main>
+<div id="toast"></div>
+
+<!-- Bancos de questões: um arquivo por semana (a Sofia acrescenta uma linha a cada lote) -->
+<script>window.QUESTOES = [];</script>
+<script>window.CONTEUDO = {};</script>
+<script src="conteudo/semana01.js"></script>
+<script src="conteudo/semana02.js"></script>
+<script src="conteudo/semana03.js"></script>
+<script src="conteudo/semana04.js"></script>
+<script src="conteudo/semana06.js"></script>
+<script src="conteudo/semana07.js"></script>
+<script src="questoes/semana01.js"></script>
+<script src="questoes/semana02.js"></script>
+<script src="questoes/semana03.js"></script>
+<script src="questoes/semana04.js"></script>
+<script src="questoes/semana06.js"></script>
+<script src="questoes/semana07.js"></script>
+
+<script>
+"use strict";
+/* =================== agenda (plano 30/11/2026 → 16/05/2027) ===================
+   Cada semana: área e 7 temas (segunda a domingo). Revisões dos erros entram sozinhas em todo dia. */
+const INICIO = "2026-11-30";
+const SEMANAS = [
+  ["fis", "Física, segurança e Doppler", [
+    "Princípios físicos: onda, frequência, velocidade, impedância e atenuação",
+    "Transdutores, feixe e resolução (axial, lateral, elevação; Fresnel/Fraunhofer)",
+    "Formação da imagem (ganho, TGC, harmônica) e artefatos de sombra, reforço e reverberação",
+    "Outros artefatos e segurança: índices térmico e mecânico, ALARA, bioefeitos",
+    "Doppler: efeito Doppler, ângulo, cor, power e espectral, PRF, Nyquist e aliasing",
+    "Ajustes do Doppler: escala, filtro, amostra, ganho, varredura e índices (IP, IR)",
+    "Revisão mista da semana (física e Doppler)"]],
+  ["gine", "Útero, miométrio e adenomiose", [
+    "Anatomia pélvica e técnica (TV/TA), medidas uterinas",
+    "Miométrio normal e termos MUSA",
+    "Miomas: aspecto, degenerações e classificação FIGO 0–8",
+    "Adenomiose: critérios MUSA revisados (diretos e indiretos)",
+    "Mioma × sarcoma, Doppler miometrial",
+    "Colo uterino: pólipo, cistos de Naboth, câncer de colo",
+    "Revisão da semana"]],
+  ["gine", "Endométrio e sangramento", [
+    "Endométrio normal no ciclo e como medir",
+    "Termos IETA",
+    "Sangramento uterino anormal (PALM-COEIN) e papel do ultrassom",
+    "Pós-menopausa: espessura, TRH, tamoxifeno",
+    "Pólipo, hiperplasia e câncer de endométrio",
+    "Histerossonografia e 3D",
+    "Revisão da semana"]],
+  ["gine", "Ovários e massas anexiais", [
+    "Ovário normal, folículos, corpo lúteo, SOP",
+    "Lesões clássicas: hemorrágico, endometrioma, dermoide, hidrossalpinge",
+    "IOTA: termos e regras simples",
+    "IOTA: ADNEX e regras descritivas",
+    "O-RADS US: categorias e conduta",
+    "Tumores epiteliais, de cordão sexual, metástases; torção",
+    "Revisão da semana"]],
+  ["rev", "Festas — revisão leve", [
+    "Revisões pendentes", "Revisões pendentes", "Revisões pendentes", "Revisões pendentes",
+    "Revisões pendentes", "Revisões pendentes", "Revisões pendentes"]],
+  ["gine", "Endometriose, dor e infertilidade", [
+    "Endometriose: IDEA passos 1 e 2",
+    "Endometriose profunda: IDEA passos 3 e 4 (sliding sign, nódulos)",
+    "Dor pélvica aguda: torção, cisto roto, DIP e abscesso",
+    "Dor pélvica crônica e varizes pélvicas",
+    "Infertilidade: reserva ovariana (CFA), monitorização, permeabilidade tubária",
+    "DIU, contracepção e hiperestímulo ovariano",
+    "Revisão da semana"]],
+  ["gine", "Infância, adolescência e malformações", [
+    "Pelve pediátrica normal por idade, puberdade precoce",
+    "Massas e torção na infância e adolescência",
+    "Malformações müllerianas (ESHRE/ESGE, ASRM) e 3D",
+    "Anomalias obstrutivas: hematocolpos, septo vaginal",
+    "Casos mistos de ginecologia",
+    "Questões mistas de ginecologia",
+    "Revisão da semana"]],
+  ["obst", "Primeiro trimestre", [
+    "Gestação inicial normal: saco, vesícula, CCN, datação",
+    "Falha precoce (critérios), sangramento, hematoma",
+    "Ectópica: tubária, intersticial, cervical, cicatriz de cesárea; PUL",
+    "Doença trofoblástica e corionicidade",
+    "11–14 semanas (ISUOG 2023): TN, osso nasal, ducto venoso, tricúspide",
+    "Rastreamento de aneuploidias (FMF) e cfDNA",
+    "Revisão da semana"]],
+  ["obst", "Morfológico do 2º trimestre", [
+    "Morfológico ISUOG 2022: planos obrigatórios",
+    "Sistema nervoso central (ISUOG 2020)",
+    "Coração: 4 câmaras, vias de saída, 3VT (ISUOG 2023)",
+    "Face, tórax e parede abdominal",
+    "Rins, vias urinárias e esqueleto",
+    "Marcadores menores e cromossomopatias",
+    "Revisão da semana"]],
+  ["obst", "Crescimento, Doppler e pré-eclâmpsia", [
+    "Biometria e curvas (ISUOG 2019)",
+    "PIG × RCF (Delphi), precoce × tardia (ISUOG 2020)",
+    "Técnica do Doppler: umbilical, ACM, RCP, ducto venoso (ISUOG 2021)",
+    "Doppler na RCF e conduta",
+    "Pré-eclâmpsia: rastreamento combinado, uterinas, AAS (ISUOG 2019)",
+    "Anemia fetal (pico sistólico da ACM) e macrossomia",
+    "Revisão da semana"]],
+  ["obst", "3º trimestre, placenta e colo", [
+    "Ultrassom do 3º trimestre (ISUOG 2024)",
+    "Placenta prévia, inserção baixa, vasa prévia e cordão",
+    "Acretismo placentário",
+    "Descolamento; líquido amniótico (ILA, MBV)",
+    "Colo e predição de parto pré-termo (ISUOG 2022)",
+    "Ultrassom intraparto",
+    "Revisão da semana"]],
+  ["obst", "Gemelar, infecções e procedimentos", [
+    "Gemelar: corionicidade, datação, nomenclatura (ISUOG 2025)",
+    "Transfusão feto-fetal e TAPS",
+    "RCF seletiva, TRAP, monoamnióticos",
+    "Infecções congênitas (ISUOG 2020): CMV, toxo, zika, parvovírus",
+    "Procedimentos: amniocentese, biópsia de vilo, cordocentese",
+    "Hidropsia e óbito fetal",
+    "Revisão da semana"]],
+  ["mama", "Mama 1 — técnica e BI-RADS", [
+    "Anatomia e técnica do ultrassom de mama",
+    "Léxico BI-RADS: forma, orientação, margem",
+    "Padrão de eco, achados posteriores, calcificações e associados",
+    "Categorias BI-RADS 0–6 e conduta",
+    "Linfonodos axilares",
+    "Doppler e elastografia na mama",
+    "Revisão da semana"]],
+  ["mama", "Mama 2 — lesões", [
+    "Cistos (simples, complicado, complexo) e fibroadenoma",
+    "Carcinomas: ductal, lobular e outros",
+    "Mama densa e rastreamento complementar",
+    "Mastite, abscesso e galactocele",
+    "Gestação e lactação, infância, ginecomastia",
+    "Papiloma, derrame papilar e lesões de risco",
+    "Revisão da semana"]],
+  ["mama", "Mama 3 — implantes e procedimentos", [
+    "Implantes: rotura intra e extracapsular, seroma, BIA-ALCL",
+    "Emergências e trauma mamário",
+    "Procedimentos: PAAF, core biopsy, marcação, drenagem",
+    "Casos desafiadores de mama",
+    "INSCRIÇÃO NO CBR (conferir edital) + revisão",
+    "Revisão de física e Doppler",
+    "Revisão da semana"]],
+  ["rev", "Revisão de ginecologia", [
+    "MUSA e adenomiose", "IETA e endométrio", "IOTA", "O-RADS", "IDEA e endometriose", "Sangramento e pós-menopausa", "Mista de ginecologia"]],
+  ["rev", "Revisão de obstetrícia", [
+    "1º trimestre e 11–14", "Morfológico", "Crescimento e Doppler", "Placenta e colo", "Gemelar", "Infecções e procedimentos", "Mista de obstetrícia"]],
+  ["rev", "Revisão de mama", [
+    "Léxico BI-RADS", "Categorias e conduta", "Lesões benignas", "Lesões malignas", "Implantes", "Procedimentos", "Mista de mama"]],
+  ["sim", "Simulado 1", [
+    "Física e Doppler", "Ginecologia", "Obstetrícia", "Mama", "Revisão leve", "SIMULADO 1 (50 questões em 2h15)", "Correção dos erros do simulado"]],
+  ["rev", "Pontos fracos", [
+    "Tema mais fraco 1", "Tema mais fraco 2", "Tema mais fraco 3", "Imagens", "Imagens", "Mista", "Revisão"]],
+  ["sim", "Simulado 2", [
+    "Física e Doppler", "Ginecologia", "Obstetrícia", "Mama", "Revisão leve", "SIMULADO 2 (50 questões em 2h15)", "Correção dos erros do simulado"]],
+  ["rev", "Imagens", [
+    "Casos de ginecologia", "Casos de obstetrícia", "Casos de mama", "Casos de Doppler", "Mista", "Mista", "Revisão"]],
+  ["sim", "Simulado 3", [
+    "Revisão dos resumos", "Revisão dos resumos", "Revisão dos resumos", "Revisão dos resumos", "Revisão leve", "SIMULADO 3 (50 questões em 2h15)", "Correção dos erros do simulado"]],
+  ["rev", "Semana da prova", [
+    "Revisão leve", "Revisão leve", "Revisão leve", "Revisão leve", "Logística da viagem", "Descanso", "PROVA (data a confirmar no edital)"]]
+];
+const AREA = { fis: ["Física/Doppler", "t-fis"], gine: ["Ginecologia", "t-gine"], obst: ["Obstetrícia", "t-obst"], mama: ["Mama", "t-mama"], rev: ["Revisão", "t-rev"], sim: ["Simulado", "t-sim"] };
+const DIAS_SEM = ["seg", "ter", "qua", "qui", "sex", "sáb", "dom"];
+
+/* =================== datas =================== */
+const pad = n => String(n).padStart(2, "0");
+function iso(d) { return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()); }
+function hojeISO() { return iso(new Date()); }
+function deISO(s) { const [a, m, d] = s.split("-").map(Number); return new Date(a, m - 1, d); }
+function somaDias(s, n) { const d = deISO(s); d.setDate(d.getDate() + n); return iso(d); }
+function br(s) { const [a, m, d] = s.split("-"); return d + "/" + m; }
+function brLongo(s) { return deISO(s).toLocaleDateString("pt-BR", { weekday: "long", day: "numeric", month: "long" }); }
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+
+// todos os dias do plano
+const DIAS = [];
+SEMANAS.forEach(([area, titulo, temas], s) => temas.forEach((tema, i) => {
+  DIAS.push({ data: somaDias(INICIO, s * 7 + i), semana: s + 1, area, titulo, tema, dsem: DIAS_SEM[i] });
+}));
+const diaDe = data => DIAS.find(d => d.data === data);
+
+/* =================== dados (localStorage + Pasta de dados) =================== */
+const CHAVE = "titulo-usg:dados";
+function vazio() { return { versao: 1, respostas: {}, revisao: {}, problemas: {}, lidos: {}, sessoes: [], config: { modo: "cada" }, atualizado: "" }; }
+let dados = vazio();
+try { const t = localStorage.getItem(CHAVE); if (t) dados = Object.assign(vazio(), JSON.parse(t)); } catch (e) {}
+
+function salvar() {
+  dados.atualizado = new Date().toISOString();
+  try { localStorage.setItem(CHAVE, JSON.stringify(dados)); } catch (e) {}
+  gravarArquivo().catch(() => { pastaOk = false; render(); });
+}
+function toast(t) { const el = document.getElementById("toast"); el.textContent = t; el.classList.add("on"); clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove("on"), 2400); }
+
+// pasta de dados (mesmo esquema do Painel da Andrioli: File System Access + marca endereco.txt)
+const BD = "titulo-usg-pasta";
+function idb(modo, fn) {
+  return new Promise((ok, falha) => {
+    const r = indexedDB.open(BD, 1);
+    r.onupgradeneeded = () => r.result.createObjectStore("h");
+    r.onerror = () => falha(r.error);
+    r.onsuccess = () => { const t = r.result.transaction("h", modo); const q = fn(t.objectStore("h")); t.oncomplete = () => ok(q && q.result); t.onerror = () => falha(t.error); };
+  });
+}
+let pasta = null, pastaOk = false, pastaPerdida = false;
+const PASTA_DADOS = "C:\\Cloude\\Titulo USG\\Pasta de dados";
+const MARCA_PASTA = "endereco.txt", ARQ = "dados-titulo-usg.json";
+async function pastaExiste() {
+  try { const h = await pasta.getFileHandle(MARCA_PASTA); return (await (await h.getFile()).text()).trim() === PASTA_DADOS; }
+  catch (e) { return !(e.name === "NotFoundError" || e.name === "TypeMismatchError"); }
+}
+async function permissao(pedir) {
+  if (!pasta) return false;
+  const o = { mode: "readwrite" };
+  if (await pasta.queryPermission(o) === "granted") return true;
+  return pedir ? (await pasta.requestPermission(o)) === "granted" : false;
+}
+async function gravarArquivo() {
+  if (!pasta || !pastaOk) return;
+  const txt = JSON.stringify(dados, null, 1);
+  const escrever = async (dir, nome) => { const h = await dir.getFileHandle(nome, { create: true }); const w = await h.createWritable(); await w.write(txt); await w.close(); };
+  await escrever(pasta, ARQ);
+  const bk = await pasta.getDirectoryHandle("backups", { create: true });
+  await escrever(bk, "dados-" + hojeISO() + ".json");
+}
+async function lerArquivo() {
+  try { const h = await pasta.getFileHandle(ARQ); const d = JSON.parse(await (await h.getFile()).text()); return d && d.respostas ? d : null; }
+  catch (e) { return null; }
+}
+async function conectarPasta(nova) {
+  try {
+    if (!nova && pasta) {
+      let ok = false;
+      try { ok = await permissao(true) && await pastaExiste(); } catch (e) { ok = false; }
+      if (!ok) { pastaPerdida = true; pastaOk = false; nova = true; render(); }
+    }
+    if (nova || !pasta) {
+      if (!window.showDirectoryPicker) { alert("Este navegador não permite salvar numa pasta. Abra pelo atalho (Microsoft Edge)."); return; }
+      try { pasta = await showDirectoryPicker({ id: "titulo-usg-dados", mode: "readwrite" }); }
+      catch (e) { if (e.name !== "AbortError") alert(`Clique em “Conectar pasta de dados” e selecione:\n${PASTA_DADOS}`); return; }
+      pastaOk = await permissao(true);
+      if (!pastaOk) return;
+      if (!(await pastaExiste())) {
+        if (!confirm(`A pasta escolhida (“${pasta.name}”) não é a pasta de dados do programa:\n${PASTA_DADOS}\n\nUsar esta pasta mesmo assim?`)) { pastaOk = false; render(); return; }
+        const h = await pasta.getFileHandle(MARCA_PASTA, { create: true }); const w = await h.createWritable(); await w.write(PASTA_DADOS); await w.close();
+      }
+      try { await idb("readwrite", s => s.put(pasta, "pasta")); } catch (e) {}
+      pastaPerdida = false;
+    }
+    pastaOk = await permissao(true);
+    if (!pastaOk) return;
+    const arq = await lerArquivo();
+    if (arq && (!dados.atualizado || (arq.atualizado || "") > dados.atualizado)) {
+      dados = Object.assign(vazio(), arq);
+      try { localStorage.setItem(CHAVE, JSON.stringify(dados)); } catch (e) {}
+      toast("Progresso carregado da pasta de dados");
+    } else { await gravarArquivo(); toast("Pasta de dados conectada"); }
+    render();
+  } catch (e) {
+    if (e.name === "AbortError") return;
+    pastaPerdida = true; pastaOk = false; render();
+    alert(`Não foi possível usar a pasta (${e.message}).\nSelecione:\n${PASTA_DADOS}`);
+  }
+}
+// aberto como página na internet (GitHub Pages): sem Pasta de dados; progresso só no navegador do aparelho
+const NA_WEB = /^https?:$/.test(location.protocol) && !/^(localhost|127.0.0.1)$/.test(location.hostname);
+async function iniciarPasta() {
+  if (NA_WEB) { render(); return; }
+  if (!window.showDirectoryPicker) return;
+  try { pasta = await idb("readonly", s => s.get("pasta")); } catch (e) { pasta = null; }
+  if (pasta) {
+    try {
+      pastaOk = await permissao(false);
+      if (pastaOk && !(await pastaExiste())) { pastaOk = false; pastaPerdida = true; }
+      if (pastaOk) {
+        const arq = await lerArquivo();
+        if (arq && (arq.atualizado || "") > (dados.atualizado || "")) { dados = Object.assign(vazio(), arq); try { localStorage.setItem(CHAVE, JSON.stringify(dados)); } catch (e) {} }
+      }
+    } catch (e) { pastaOk = false; }
+  }
+  render();
+}
+
+/* =================== questões e revisão espaçada =================== */
+const Q = {}; (window.QUESTOES || []).forEach(q => { Q[q.id] = q; });
+const questoesDoDia = data => (window.QUESTOES || []).filter(q => q.dia === data);
+const INTERVALOS = [1, 3, 7, 15];      // dias até cada revisão; acertou na última → sai da fila
+function revisoesPendentes(ate) { return Object.entries(dados.revisao).filter(([id, r]) => Q[id] && r.proxima <= ate).map(([id]) => id); }
+function registrar(id, escolha) {
+  const q = Q[id], certa = escolha === q.correta, hoje = hojeISO();
+  (dados.respostas[id] = dados.respostas[id] || []).push({ data: hoje, escolha, certa });
+  const r = dados.revisao[id];
+  if (!certa) dados.revisao[id] = { etapa: 0, proxima: somaDias(hoje, INTERVALOS[0]) };
+  else if (r && r.proxima <= hoje) {
+    const etapa = r.etapa + 1;
+    if (etapa >= INTERVALOS.length) delete dados.revisao[id];
+    else dados.revisao[id] = { etapa, proxima: somaDias(hoje, INTERVALOS[etapa]) };
+  }
+  return certa;
+}
+function statusDia(data) {
+  const qs = questoesDoDia(data);
+  if (!qs.length) return { total: 0 };
+  const feitas = qs.filter(q => dados.respostas[q.id]);
+  const acertos = feitas.filter(q => dados.respostas[q.id][0].certa).length;
+  return { total: qs.length, feitas: feitas.length, acertos };
+}
+
+/* =================== telas =================== */
+let modo = "hoje", diaSel = null, sessao = null;
+const app = document.getElementById("app");
+
+function aviso() {
+  if (NA_WEB) return `<div class="aviso">Versão de teste na internet: o progresso fica salvo <b>só neste navegador e aparelho</b> (o celular e o computador não compartilham as respostas).</div>`;
+  if (!window.showDirectoryPicker) return `<div class="aviso">Abra o programa pelo atalho <b>Título USG</b> (Edge) para o progresso ser salvo também na Pasta de dados.</div>`;
+  if (pastaPerdida) return `<div class="aviso ruim"><b>A pasta de dados não foi encontrada.</b> O progresso continua no navegador. <button class="btn pri peq" data-acao="pasta-nova">Escolher a pasta de dados</button> (${esc(PASTA_DADOS)})</div>`;
+  if (!pastaOk) return `<div class="aviso">${pasta ? "Nesta sessão o progresso está só no navegador." : "O progresso ainda está salvo só neste navegador."} <button class="btn peq" data-acao="pasta">${pasta ? "Reconectar a pasta de dados" : "Conectar pasta de dados"}</button> para guardar um arquivo (com cópia diária) em ${esc(PASTA_DADOS)}.</div>`;
+  return "";
+}
+function tagArea(a) { const [n, c] = AREA[a] || AREA.rev; return `<span class="tag ${c}">${n}</span>`; }
+
+function telaHoje() {
+  const hoje = hojeISO();
+  let d = diaDe(diaSel || hoje);
+  const antes = !d && hoje < INICIO;
+  if (!d) d = DIAS[0];
+  const st = statusDia(d.data), rev = revisoesPendentes(hoje), qs = questoesDoDia(d.data);
+  const totalQ = (window.QUESTOES || []).length, resp = Object.keys(dados.respostas).length;
+  let h = aviso();
+  if (antes && !diaSel) h += `<div class="aviso">O plano começa em <b>${brLongo(INICIO)}</b>. Pode adiantar o 1º dia abaixo.</div>`;
+  h += `<div class="card">
+    <div class="linha" style="justify-content:space-between">
+      <div><div class="muted small">${d.data === hoje ? "Hoje · " : ""}${brLongo(d.data)} · semana ${d.semana}</div>
+      <h2>${esc(d.tema)}</h2>
+      <div class="linha">${tagArea(d.area)} <span class="muted small">${esc(d.titulo)}</span></div></div>
+    </div>
+    <div class="nums">
+      <div class="num"><b>${qs.length || "—"}</b><span>questões do dia</span></div>
+      <div class="num"><b>${st.total ? st.feitas + "/" + st.total : "—"}</b><span>feitas</span></div>
+      <div class="num"><b>${st.feitas ? Math.round(100 * st.acertos / st.feitas) + "%" : "—"}</b><span>acerto (1ª tentativa)</span></div>
+      <div class="num"><b>${rev.length}</b><span>revisões pendentes</span></div>
+    </div>
+    <div class="linha" style="margin-top:12px">
+      ${CONTEUDO[d.data] ? `<button class="btn ${dados.lidos[d.data] ? "" : "pri"}" data-acao="estudar" data-data="${d.data}">📖 ${dados.lidos[d.data] ? "Rever o resumo" : "1. Estudar o tema"}</button>` : ""}
+      <button class="btn ${!CONTEUDO[d.data] || dados.lidos[d.data] ? "pri" : ""}" data-acao="dia" data-data="${d.data}" ${qs.length || rev.length ? "" : "disabled"}>${CONTEUDO[d.data] ? "2. " : ""}${st.feitas && st.feitas === st.total ? "Refazer o dia" : "Começar"} (${qs.length} do dia${rev.length ? " + " + Math.min(rev.length, 10) + " de revisão" : ""})</button>
+      <button class="btn" data-acao="revisoes" ${rev.length ? "" : "disabled"}>Só revisões (${rev.length})</button>
+      <span class="esp" style="flex:1"></span>
+      <span class="small muted">Correção:</span>
+      <span class="chave"><button class="${dados.config.modo === "cada" ? "on" : ""}" data-acao="modo" data-v="cada">a cada questão</button><button class="${dados.config.modo === "fim" ? "on" : ""}" data-acao="modo" data-v="fim">no fim</button></span>
+    </div>
+    ${qs.length ? "" : `<p class="small muted" style="margin:10px 0 0">O resumo e as questões deste dia chegam no lote da semana ${d.semana}.</p>`}
+  </div>
+  <div class="card"><div class="linha" style="justify-content:space-between">
+    <div class="small muted">Banco atual: <b>${totalQ}</b> questões · você já respondeu <b>${resp}</b>.</div>
+    <div class="linha"><button class="btn peq" data-acao="anterior" data-data="${d.data}">◀ dia anterior</button><button class="btn peq" data-acao="ir-hoje">hoje</button><button class="btn peq" data-acao="seguinte" data-data="${d.data}">dia seguinte ▶</button></div>
+  </div></div>`;
+  return h;
+}
+
+function telaEstudo() {
+  const d = diaDe(diaSel), c = CONTEUDO[diaSel];
+  const qs = questoesDoDia(diaSel).length;
+  return `<div class="card">
+    <div class="linha" style="justify-content:space-between"><div><div class="muted small">${brLongo(d.data)} · semana ${d.semana} · resumo para estudar</div><h2>${esc(d.tema)}</h2></div>
+    <button class="btn peq" data-acao="abrir" data-data="${d.data}">◀ voltar</button></div>
+    <div class="linha" style="margin:4px 0 10px">${tagArea(d.area)}${c.tempo ? ` <span class="muted small">leitura: ${esc(c.tempo)}</span>` : ""}</div>
+    <div class="estudo">${c.html}</div>
+    <div class="linha" style="margin-top:18px; border-top:1px solid var(--line); padding-top:14px">
+      <button class="btn pri" data-acao="lido-questoes" data-data="${d.data}" ${qs ? "" : "disabled"}>Terminei — fazer as ${qs} questões do dia</button>
+      <button class="btn" data-acao="lido" data-data="${d.data}">Marcar como lido</button>
+    </div></div>`;
+}
+
+function telaAgenda() {
+  const hoje = hojeISO();
+  let h = aviso() + `<div class="card"><h2>Agenda de estudo</h2><p class="small muted" style="margin:0">30/11/2026 a 16/05/2027 · clique num dia para abrir. Datas de 2027 a confirmar no edital.</p></div>`;
+  SEMANAS.forEach(([area, titulo], s) => {
+    const dias = DIAS.filter(d => d.semana === s + 1);
+    h += `<div class="semana"><h3>Semana ${s + 1} · ${br(dias[0].data)} a ${br(dias[6].data)} · ${tagArea(area)} ${esc(titulo)}</h3><div class="lista">`;
+    dias.forEach(d => {
+      const st = statusDia(d.data);
+      const lido = CONTEUDO[d.data] ? (dados.lidos[d.data] ? "📖✓ " : "📖 ") : "";
+      const stTxt = lido + (!st.total ? "sem questões ainda" : st.feitas ? `<b class="${st.acertos / st.feitas >= .6 ? "ok" : "mal"}">${st.acertos}/${st.feitas}</b> certas${st.feitas < st.total ? " · " + (st.total - st.feitas) + " a fazer" : ""}` : `${st.total} questões`);
+      h += `<div class="dia ${d.data === hoje ? "hoje" : ""}"><div class="d">${br(d.data)}<small>${d.dsem}</small></div><div>${esc(d.tema)}</div>
+        <div class="st">${stTxt} <button class="btn peq" data-acao="abrir" data-data="${d.data}">abrir</button></div></div>`;
+    });
+    h += `</div></div>`;
+  });
+  return h;
+}
+
+function telaRevisoes() {
+  const hoje = hojeISO(), ent = Object.entries(dados.revisao).filter(([id]) => Q[id]).sort((a, b) => a[1].proxima.localeCompare(b[1].proxima));
+  const pend = ent.filter(([, r]) => r.proxima <= hoje);
+  let h = aviso() + `<div class="card"><h2>Revisões</h2>
+    <p class="small muted">Questão errada volta em 1, 3, 7 e 15 dias. Acertou as quatro → sai da fila. Errou de novo → recomeça.</p>
+    <div class="nums"><div class="num"><b>${pend.length}</b><span>para hoje</span></div><div class="num"><b>${ent.length}</b><span>na fila</span></div></div>
+    <button class="btn pri" data-acao="revisoes" ${pend.length ? "" : "disabled"}>Fazer as revisões de hoje</button></div>`;
+  if (ent.length) {
+    h += `<div class="card"><table><tr><th>Quando</th><th>Etapa</th><th>Questão</th></tr>`;
+    ent.forEach(([id, r]) => h += `<tr><td>${r.proxima <= hoje ? "<b>hoje</b>" : br(r.proxima)}</td><td>${r.etapa + 1}/4</td><td class="small">${esc(Q[id].tema)} — ${esc(Q[id].enunciado.slice(0, 90))}…</td></tr>`);
+    h += `</table></div>`;
+  }
+  return h;
+}
+
+function telaDesempenho() {
+  const porArea = {}, porTema = {};
+  Object.entries(dados.respostas).forEach(([id, rs]) => {
+    const q = Q[id]; if (!q) return;
+    const a = (porArea[q.area] = porArea[q.area] || { t: 0, c: 0 }); a.t++; if (rs[0].certa) a.c++;
+    const t = (porTema[q.tema] = porTema[q.tema] || { t: 0, c: 0, area: q.area }); t.t++; if (rs[0].certa) t.c++;
+  });
+  let h = aviso() + `<div class="card"><h2>Desempenho</h2><p class="small muted">Acerto na 1ª tentativa de cada questão. Meta da prova: 60% em cada etapa — mire 75% para ter folga.</p><div class="nums">`;
+  Object.entries(AREA).forEach(([k, [n]]) => { const a = porArea[k]; if (a) h += `<div class="num"><b>${Math.round(100 * a.c / a.t)}%</b><span>${n} · ${a.c}/${a.t}</span></div>`; });
+  h += `</div></div>`;
+  const temas = Object.entries(porTema).sort((a, b) => a[1].c / a[1].t - b[1].c / b[1].t);
+  if (temas.length) {
+    h += `<div class="card"><h3>Por tema (do mais fraco ao mais forte)</h3><table><tr><th>Tema</th><th>Acerto</th></tr>`;
+    temas.forEach(([t, v]) => h += `<tr><td>${tagArea(v.area)} ${esc(t)}</td><td><b style="color:${v.c / v.t >= .6 ? "var(--ok)" : "var(--bad)"}">${Math.round(100 * v.c / v.t)}%</b> <span class="muted small">(${v.c}/${v.t})</span></td></tr>`);
+    h += `</table></div>`;
+  } else h += `<div class="card muted">Ainda sem respostas.</div>`;
+  return h;
+}
+
+function telaProblemas() {
+  const ent = Object.entries(dados.problemas);
+  let h = `<div class="card"><h2>Questões com problema</h2><p class="small muted">As que você marcou com ⚑. Peça à Sofia para revisar: ela lê esta lista na Pasta de dados.</p></div>`;
+  if (!ent.length) return h + `<div class="card muted">Nenhuma questão marcada.</div>`;
+  ent.forEach(([id, p]) => { const q = Q[id]; h += `<div class="card"><div class="small muted">${esc(id)} · ${br(p.data)}</div><p style="margin:4px 0">${esc(q ? q.enunciado : "(questão removida)")}</p><p class="small"><b>Sua observação:</b> ${esc(p.nota || "—")}</p><button class="btn peq" data-acao="desmarcar" data-id="${esc(id)}">Remover da lista</button></div>`; });
+  return h;
+}
+
+const PROVAS = [
+  ["Prova 2018 (maio) — Ultrassonografia em GO", "https://cbr.org.br/wp-content/uploads/2018/11/Ultrassonografia-em-Ginecologia-e-Obstetr%C3%ADcia_prova_maio_2018.pdf"],
+  ["Prova 2019 — Ultrassonografia em GO", "https://cbr.org.br/wp-content/uploads/2019/09/Prova-2019-1_Ultrassonografia-em-Ginecologia-e-Obstetr%C3%ADcia.pdf"],
+  ["Prova 2022 com gabarito — Ultrassonografia em GO", "https://cbr.org.br/wp-content/uploads/2022/07/EXAME_CBR_ULTRASSONOGRAFIA-EM-GINECOLOGIA-E-OBSTETRICIA-2022_Gabarito.pdf"],
+  ["Prova 2018 — Ultrassonografia Geral (física e Doppler comuns)", "https://cbr.org.br/wp-content/uploads/2018/11/Ultrassonografia-Geral_prova_maio_2018.pdf"],
+  ["Prova 2019 — Ultrassonografia Geral", "https://cbr.org.br/wp-content/uploads/2019/09/Prova-2019-1_Ultrassonografia-Geral.pdf"],
+  ["Normativa 2026 (Edital nº 1857)", "https://cbr.org.br/wp-content/uploads/2026/03/NORMATIVA_ULTRASSONOGRAFIA-EM-GINECOLOGIA-E-OBSTETRICIA_2026.pdf"]
+];
+function telaProvas() {
+  let h = `<div class="card"><h2>Provas antigas oficiais (site do CBR)</h2><p class="small muted">Publicadas pelo próprio CBR. As questões do programa cobrem os mesmos pontos e, quando o tema já caiu, mostram o link da prova.</p><ul>`;
+  PROVAS.forEach(([n, u]) => h += `<li style="margin:6px 0"><a href="${u}" target="_blank" rel="noopener">${esc(n)}</a></li>`);
+  return h + `</ul></div>`;
+}
+
+/* ---------- sessão de questões ---------- */
+function novaSessao(ids, titulo, revs) {
+  if (!ids.length) { toast("Nenhuma questão para fazer."); return; }
+  // a ordem das alternativas é sorteada a cada sessão (o gabarito não vira padrão decorado)
+  const ordem = {};
+  ids.forEach(id => { const o = Q[id].alternativas.map((_, k) => k); for (let i = o.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [o[i], o[j]] = [o[j], o[i]]; } ordem[id] = o; });
+  sessao = { titulo, ids, i: 0, escolhas: {}, corrigidas: {}, modo: dados.config.modo, fim: false, rev: new Set(revs || []), ordem };
+  modo = "sessao"; render();
+}
+// rótulo antes da explicação, sem repetir quando o próprio texto já começa com “Correta…” / “É a INCORRETA…”
+function rotulo(q, k) {
+  if (/^(Correta|É a)/.test(q.explicacoes[k])) return `<b class="${k === q.correta ? "ok" : "mal"}">•</b> `;
+  return k === q.correta ? '<b class="ok">Correta.</b> ' : '<b class="mal">Errada.</b> ';
+}
+// letra mostrada (A–E) para a alternativa original k da questão id nesta sessão
+const letra = (id, k) => "ABCDE"[sessao.ordem[id].indexOf(k)];
+function sessaoDoDia(data) {
+  const doDia = questoesDoDia(data).map(q => q.id);
+  const rev = revisoesPendentes(hojeISO()).filter(id => !doDia.includes(id)).slice(0, 10);
+  novaSessao([...doDia, ...rev], `${br(data)} · ${diaDe(data).tema}`, rev);
+}
+function telaSessao() {
+  const s = sessao;
+  if (s.fim) return telaResultado();
+  const id = s.ids[s.i], q = Q[id], esc_ = s.escolhas[id], corr = s.corrigidas[id];
+  const ehRev = s.rev.has(id);
+  let h = `<div class="card">
+    <div class="q-topo"><div class="small muted">${esc(s.titulo)} · questão ${s.i + 1} de ${s.ids.length}</div>
+      <div class="linha">${tagArea(q.area)} ${ehRev ? '<span class="tag t-rev">revisão</span>' : ""}<button class="btn peq" data-acao="sair">Sair</button></div></div>
+    <div class="prog"><i style="width:${100 * s.i / s.ids.length}%"></i></div>
+    <p class="enun">${esc(q.enunciado)}</p>
+    <div style="margin:-6px 0 12px">${linkEstudo(q)} <span class="muted small">${esc(q.tema)}</span></div>`;
+  s.ordem[id].forEach((k, pos) => {
+    const a = q.alternativas[k];
+    let cls = "";
+    if (corr) cls = k === q.correta ? "certa" : k === esc_ ? "errada" : "";
+    else if (k === esc_) cls = "sel";
+    h += `<button class="alt ${cls}" data-acao="escolher" data-k="${k}" ${corr ? "disabled" : ""}><span class="l">${"ABCDE"[pos]})</span><span>${esc(a)}</span></button>`;
+    if (corr && q.explicacoes) h += `<div class="exp">${rotulo(q, k)}${esc(q.explicacoes[k])}</div>`;
+  });
+  if (corr) {
+    const certa = esc_ === q.correta;
+    h += `<div class="coment"><b style="color:${certa ? "var(--ok)" : "var(--bad)"}">${certa ? "Você acertou." : `Você marcou ${letra(id, esc_)}; a correta é ${letra(id, q.correta)}.`}</b> ${esc(q.comentario || "")}</div>
+      <div class="ref">${q.ref ? "Fonte: " + esc(q.ref) : ""}${q.cobrado ? ` · Tema já cobrado: <a href="${q.cobrado.url}" target="_blank" rel="noopener">${esc(q.cobrado.prova)}</a>` : ""}</div>`;
+  }
+  h += `<div class="linha" style="margin-top:14px">`;
+  if (s.i > 0) h += `<button class="btn" data-acao="voltar">◀ Anterior</button>`;
+  if (s.modo === "cada" && !corr) h += `<button class="btn pri" data-acao="corrigir" ${esc_ === undefined ? "disabled" : ""}>Corrigir</button>`;
+  else h += `<button class="btn pri" data-acao="proxima" ${esc_ === undefined ? "disabled" : ""}>${s.i + 1 < s.ids.length ? "Próxima ▶" : "Ver resultado"}</button>`;
+  h += `<span style="flex:1"></span><button class="btn peq" data-acao="problema" data-id="${id}">⚑ ${dados.problemas[id] ? "Marcada com problema" : "Questão com problema"}</button></div></div>`;
+  if (s.verEstudo) h += painelEstudo(s.verEstudo, "◀ Voltar à questão");
+  return h;
+}
+function painelEstudo(data, voltar) {
+  const d = diaDe(data), c = CONTEUDO[data];
+  return `<div class="modal" data-acao="fechar-estudo-fundo"><div class="card">
+    <div class="topo linha" style="justify-content:space-between">
+      <div><div class="muted small">${brLongo(d.data)} · resumo do tema</div><b>${esc(d.tema)}</b></div>
+      <button class="btn pri" data-acao="fechar-estudo">${voltar}</button></div>
+    <div class="estudo">${c.html}</div>
+    <div class="linha" style="margin-top:14px"><button class="btn pri" data-acao="fechar-estudo">${voltar}</button></div>
+  </div></div>`;
+}
+const linkEstudo = q => CONTEUDO[q.dia] ? `<button class="link-estudo" data-acao="ver-estudo" data-data="${q.dia}">📖 Estudar este tema</button>` : "";
+
+function telaResultado() {
+  const s = sessao, ids = s.ids.filter(id => s.escolhas[id] !== undefined);
+  const certas = ids.filter(id => s.escolhas[id] === Q[id].correta);
+  const erradas = ids.filter(id => s.escolhas[id] !== Q[id].correta);
+  let h = `<div class="card"><h2>Resultado — ${esc(s.titulo)}</h2>
+    <div class="nums"><div class="num"><b style="color:var(--ok)">${certas.length}</b><span>certas</span></div>
+    <div class="num"><b style="color:var(--bad)">${erradas.length}</b><span>erradas</span></div>
+    <div class="num"><b>${ids.length ? Math.round(100 * certas.length / ids.length) : 0}%</b><span>aproveitamento</span></div></div>
+    <div class="linha">${erradas.length ? `<button class="btn pri" data-acao="refazer-erradas">Refazer as ${erradas.length} erradas agora</button>` : ""}<button class="btn" data-acao="ir-hoje">Voltar para Hoje</button></div>
+    <p class="small muted" style="margin:10px 0 0">As erradas entraram na fila de revisão (voltam amanhã).</p></div><div class="card">`;
+  ids.forEach((id, n) => {
+    const q = Q[id], e = s.escolhas[id], ok = e === q.correta;
+    h += `<div class="res-q"><div><span class="marca ${ok ? "ok" : "mal"}">${ok ? "✓" : "✗"}</span><b>${n + 1}.</b> ${esc(q.enunciado)}</div>
+      <p class="small" style="margin:6px 0">Sua resposta: <b>${letra(id, e)}) ${esc(q.alternativas[e])}</b>${ok ? "" : `<br>Correta: <b style="color:var(--ok)">${letra(id, q.correta)}) ${esc(q.alternativas[q.correta])}</b>`}</p>
+      <p class="small" style="margin:4px 0"><b>${ok ? "Por que está certa:" : "Por que a sua está errada:"}</b> ${esc(q.explicacoes[e])}</p>
+      ${ok ? "" : `<p class="small" style="margin:4px 0"><b>Por que a correta está certa:</b> ${esc(q.explicacoes[q.correta])}</p>`}
+      <div style="margin:2px 0 4px">${linkEstudo(q)}</div><details><summary>ver todas as alternativas comentadas</summary>${s.ordem[id].map((k, pos) => `<div class="exp" style="margin:6px 0 6px 0"><b class="${k === q.correta ? "ok" : "mal"}">${"ABCDE"[pos]})</b> ${esc(q.alternativas[k])} — ${esc(q.explicacoes[k])}</div>`).join("")}
+      <div class="coment">${esc(q.comentario || "")}</div><div class="ref">${q.ref ? "Fonte: " + esc(q.ref) : ""}${q.cobrado ? ` · Tema já cobrado: <a href="${q.cobrado.url}" target="_blank" rel="noopener">${esc(q.cobrado.prova)}</a>` : ""}</div></details></div>`;
+  });
+  h += `</div>`;
+  if (s.verEstudo) h += painelEstudo(s.verEstudo, "◀ Voltar ao resultado");
+  return h;
+}
+
+/* ---------- render e eventos ---------- */
+function renderManter() { const y = window.scrollY; render(); window.scrollTo(0, y); }
+function render() {
+  document.getElementById("modos").value = modo === "sessao" || modo === "estudo" ? "" : modo;
+  const pend = revisoesPendentes(hojeISO()).length;
+  document.getElementById("infoTopo").textContent = `${pend} revis${pend === 1 ? "ão" : "ões"} para hoje · ${pastaOk ? "salvo na pasta de dados" : "salvo no navegador"}`;
+  app.innerHTML = { hoje: telaHoje, agenda: telaAgenda, revisoes: telaRevisoes, desempenho: telaDesempenho, problemas: telaProblemas, provas: telaProvas, sessao: telaSessao, estudo: telaEstudo }[modo]();
+  window.scrollTo(0, 0);
+}
+document.getElementById("modos").addEventListener("change", e => {
+  if (modo === "sessao" && !sessao.fim && Object.keys(sessao.escolhas).length && !confirm("Sair das questões? As já corrigidas ficam salvas.")) { e.target.value = ""; return; }
+  modo = e.target.value; render();
+});
+app.addEventListener("click", e => {
+  const b = e.target.closest("[data-acao]"); if (!b || b.disabled) return;
+  const a = b.dataset.acao, s = sessao;
+  if (a === "pasta") conectarPasta(false);
+  else if (a === "pasta-nova") conectarPasta(true);
+  else if (a === "modo") { dados.config.modo = b.dataset.v; salvar(); render(); }
+  else if (a === "dia") sessaoDoDia(b.dataset.data);
+  else if (a === "revisoes") { const r = revisoesPendentes(hojeISO()); novaSessao(r, "Revisões de " + br(hojeISO()), r); }
+  else if (a === "ver-estudo") { s.verEstudo = b.dataset.data; s.rolagem = window.scrollY; renderManter(); document.querySelector(".modal").scrollTop = 0; }
+  else if (a === "fechar-estudo" || (a === "fechar-estudo-fundo" && e.target === b)) { s.verEstudo = null; renderManter(); window.scrollTo(0, s.rolagem || 0); }
+  else if (a === "estudar") { diaSel = b.dataset.data; modo = "estudo"; render(); }
+  else if (a === "lido") { dados.lidos[b.dataset.data] = hojeISO(); salvar(); toast("Resumo marcado como lido"); diaSel = b.dataset.data; modo = "hoje"; render(); }
+  else if (a === "lido-questoes") { dados.lidos[b.dataset.data] = hojeISO(); salvar(); sessaoDoDia(b.dataset.data); }
+  else if (a === "abrir") { diaSel = b.dataset.data; modo = "hoje"; render(); }
+  else if (a === "anterior" || a === "seguinte") { const n = somaDias(b.dataset.data, a === "anterior" ? -1 : 1); if (diaDe(n)) { diaSel = n; render(); } }
+  else if (a === "ir-hoje") { diaSel = null; modo = "hoje"; render(); }
+  else if (a === "escolher") { s.escolhas[s.ids[s.i]] = +b.dataset.k; render(); }
+  else if (a === "corrigir") { const id = s.ids[s.i]; registrar(id, s.escolhas[id]); s.corrigidas[id] = true; salvar(); render(); }
+  else if (a === "proxima") {
+    if (s.i + 1 < s.ids.length) { s.i++; render(); }
+    else {
+      if (s.modo === "fim") { s.ids.forEach(x => { if (s.escolhas[x] !== undefined && !s.corrigidas[x]) { registrar(x, s.escolhas[x]); s.corrigidas[x] = true; } }); salvar(); }
+      s.fim = true; render();
+    }
+  }
+  else if (a === "voltar") { s.i--; render(); }
+  else if (a === "sair") { if (s.modo === "fim" && Object.keys(s.escolhas).length && !confirm("Sair? No modo “corrigir no fim”, as respostas desta sessão não serão salvas.")) return; modo = "hoje"; render(); }
+  else if (a === "refazer-erradas") { const er = s.ids.filter(id => s.escolhas[id] !== undefined && s.escolhas[id] !== Q[id].correta); novaSessao(er, "Refazer erradas"); }
+  else if (a === "problema") {
+    const id = b.dataset.id, atual = dados.problemas[id];
+    const nota = prompt("O que está errado ou confuso nesta questão? (a Sofia vai revisar)", atual ? atual.nota : "");
+    if (nota === null) return;
+    dados.problemas[id] = { nota, data: hojeISO() }; salvar(); toast("Questão marcada para revisão"); render();
+  }
+  else if (a === "desmarcar") { delete dados.problemas[b.dataset.id]; salvar(); render(); }
+});
+document.addEventListener("keydown", e => {
+  if (modo === "sessao" && sessao.verEstudo) { if (e.key === "Escape") { sessao.verEstudo = null; renderManter(); window.scrollTo(0, sessao.rolagem || 0); } return; }
+  if (modo !== "sessao" || sessao.fim || e.target.tagName === "INPUT") return;
+  const id = sessao.ids[sessao.i], pos = "abcde".indexOf(e.key.toLowerCase());   // tecla = letra mostrada na tela
+  if (pos >= 0 && !sessao.corrigidas[id] && pos < sessao.ordem[id].length) { sessao.escolhas[id] = sessao.ordem[id][pos]; render(); }
+  else if (e.key === "Enter") { const b = app.querySelector('[data-acao="corrigir"]:not([disabled]),[data-acao="proxima"]:not([disabled])'); if (b) b.click(); }
+});
+
+render();
+iniciarPasta();
+</script>
+</body>
+</html>
