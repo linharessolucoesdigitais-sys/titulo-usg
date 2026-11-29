@@ -30,6 +30,7 @@
   .btn.peq{ font-size:13px; padding:5px 10px; }
   .linha{ display:flex; gap:10px; flex-wrap:wrap; align-items:center; }
   .aviso{ padding:10px 14px; border-radius:8px; margin:0 0 14px; font-size:14px; background:var(--warn-soft); border:1px solid #f3cfb3; }
+  .aviso.ok{ background:var(--ok-soft); border-color:#b9dfca; }
   .aviso.ruim{ background:var(--bad-soft); border-color:#f1c3bf; color:var(--bad); }
   .tag{ display:inline-block; font-size:12px; font-weight:700; padding:2px 8px; border-radius:20px; color:#fff; white-space:nowrap; }
   .t-fis{ background:var(--fis);} .t-gine{ background:var(--gine);} .t-obst{ background:var(--obst);} .t-mama{ background:var(--mama);} .t-rev{ background:var(--rev);} .t-sim{ background:#8a6d1d;}
@@ -92,6 +93,21 @@
   .link-estudo{ font:inherit; font-size:13px; background:none; border:0; color:var(--pri); cursor:pointer; padding:0; text-decoration:underline; }
   #toast{ position:fixed; bottom:18px; left:50%; transform:translateX(-50%); background:#1f2a35; color:#fff; padding:9px 16px; border-radius:8px; font-size:14px; opacity:0; transition:opacity .25s; pointer-events:none; }
   #toast.on{ opacity:1; }
+  /* imagem da questão */
+  .qfig{ text-align:center; margin:0 0 14px; }
+  .qfig svg,.qfig img{ max-width:540px; width:100%; height:auto; border-radius:8px; background:#000; display:inline-block; }
+  .qfig .cap{ font-size:12.5px; color:var(--muted); margin-top:4px; }
+  .res-q .qfig svg,.res-q .qfig img{ max-width:360px; }
+  .t-img{ background:#3a3f47; }
+  /* simulado */
+  .relogio{ font-variant-numeric:tabular-nums; font-weight:700; font-size:15px; padding:3px 10px; border-radius:6px; background:var(--bg); }
+  .relogio.pouco{ color:#fff; background:var(--bad); }
+  .grade{ display:flex; flex-wrap:wrap; gap:6px; margin-top:6px; }
+  .grade button{ width:36px; height:30px; border:1.5px solid var(--line); border-radius:6px; background:#fff; font:inherit; font-size:13px; cursor:pointer; padding:0; }
+  .grade button.resp{ background:var(--pri-soft); border-color:var(--pri); }
+  .grade button.marc{ border-color:var(--warn); box-shadow:inset 0 -4px 0 var(--warn); }
+  .grade button.atual{ outline:2px solid var(--ink); outline-offset:1px; }
+  .legenda{ font-size:12px; color:var(--muted); margin-top:6px; }
   table{ border-collapse:collapse; width:100%; font-size:14px; }
   th,td{ border-bottom:1px solid var(--line); padding:7px 8px; text-align:left; }
   th{ font-size:12px; text-transform:uppercase; letter-spacing:.03em; color:var(--muted); }
@@ -104,11 +120,13 @@
     <option value="hoje">Hoje</option>
     <option value="agenda">Agenda</option>
     <option value="revisoes">Revisões</option>
+    <option value="simulados">Simulados</option>
     <option value="desempenho">Desempenho</option>
     <option value="problemas">Questões com problema</option>
     <option value="provas">Provas antigas (CBR)</option>
   </select>
   <span class="esp"></span>
+  <button class="btn peq" id="nuvemBtn" style="display:none"></button>
   <span class="info" id="infoTopo"></span>
 </header>
 <main id="app"></main>
@@ -123,12 +141,35 @@
 <script src="conteudo/semana04.js"></script>
 <script src="conteudo/semana06.js"></script>
 <script src="conteudo/semana07.js"></script>
+<script src="conteudo/semana08.js"></script>
+<script src="conteudo/semana09.js"></script>
+<script src="conteudo/semana10.js"></script>
+<script src="conteudo/semana11.js"></script>
+<script src="conteudo/semana12.js"></script>
+<script src="conteudo/semana13.js"></script>
+<script src="conteudo/semana14.js"></script>
+<script src="conteudo/semana15.js"></script>
+<script src="conteudo/semana16.js"></script>
+<script src="conteudo/semana17.js"></script>
+<script src="conteudo/semana18.js"></script>
 <script src="questoes/semana01.js"></script>
 <script src="questoes/semana02.js"></script>
 <script src="questoes/semana03.js"></script>
 <script src="questoes/semana04.js"></script>
 <script src="questoes/semana06.js"></script>
 <script src="questoes/semana07.js"></script>
+<script src="questoes/semana08.js"></script>
+<script src="questoes/semana09.js"></script>
+<script src="questoes/semana10.js"></script>
+<script src="questoes/semana11.js"></script>
+<script src="questoes/semana12.js"></script>
+<script src="questoes/semana13.js"></script>
+<script src="questoes/semana14.js"></script>
+<script src="questoes/semana15.js"></script>
+<script src="questoes/semana16.js"></script>
+<script src="questoes/semana17.js"></script>
+<script src="questoes/semana18.js"></script>
+<script src="questoes/imagens01.js"></script>
 
 <script>
 "use strict";
@@ -292,7 +333,7 @@ const diaDe = data => DIAS.find(d => d.data === data);
 
 /* =================== dados (localStorage + Pasta de dados) =================== */
 const CHAVE = "titulo-usg:dados";
-function vazio() { return { versao: 1, respostas: {}, revisao: {}, problemas: {}, lidos: {}, sessoes: [], config: { modo: "cada" }, atualizado: "" }; }
+function vazio() { return { versao: 1, respostas: {}, revisao: {}, problemas: {}, lidos: {}, sessoes: [], simulados: [], simAtual: null, config: { modo: "cada" }, atualizado: "" }; }
 let dados = vazio();
 try { const t = localStorage.getItem(CHAVE); if (t) dados = Object.assign(vazio(), JSON.parse(t)); } catch (e) {}
 
@@ -300,6 +341,7 @@ function salvar() {
   dados.atualizado = new Date().toISOString();
   try { localStorage.setItem(CHAVE, JSON.stringify(dados)); } catch (e) {}
   gravarArquivo().catch(() => { pastaOk = false; render(); });
+  if (PODE_GOOGLE && nuvem.estado !== "fora") { if (!nuvem.token || Date.now() > nuvem.expira) renovarToken(); else agendarNuvem(); }
 }
 function toast(t) { const el = document.getElementById("toast"); el.textContent = t; el.classList.add("on"); clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove("on"), 2400); }
 
@@ -418,10 +460,154 @@ function statusDia(data) {
 }
 
 /* =================== telas =================== */
+/* =================== login Google + progresso no Drive (versão online) =================== */
+// ID do cliente OAuth (tipo "Aplicativo da Web"). Não é segredo: fica visível em qualquer app web. Vazio = login desligado.
+const GOOGLE_CLIENT_ID = "";
+const ESCOPO_DRIVE = "https://www.googleapis.com/auth/drive.appdata";   // só a pasta oculta do próprio aplicativo
+const ARQ_NUVEM = "titulo-usg-progresso.json", CHAVE_G = "titulo-usg:google";
+const PODE_GOOGLE = !!GOOGLE_CLIENT_ID && /^https?:$/.test(location.protocol);
+const nuvem = { token: null, expira: 0, arqId: null, estado: "fora", ultima: "", conta: "", msg: "", timer: null, cliente: null, ocupado: false, deNovo: false, renovando: false };
+const lerG = () => { try { return localStorage.getItem(CHAVE_G); } catch (e) { return null; } };
+const gravarG = v => { try { v ? localStorage.setItem(CHAVE_G, v) : localStorage.removeItem(CHAVE_G); } catch (e) {} };
+function carregarGIS() {
+  return new Promise((ok, erro) => {
+    if (window.google && google.accounts && google.accounts.oauth2) return ok();
+    const s = document.createElement("script"); s.src = "https://accounts.google.com/gsi/client"; s.async = true;
+    s.onload = () => ok(); s.onerror = () => erro(new Error("sem conexão com o Google")); document.head.appendChild(s);
+  });
+}
+function marcaNuvem(st, msg) { nuvem.estado = st; nuvem.msg = msg || ""; atualizarTopo(); }
+function atualizarTopo() {
+  const pend = revisoesPendentes(hojeISO()).length, e = nuvem.estado;
+  const onde = PODE_GOOGLE && (e === "ok" || e === "salvando") ? "salvo no Google Drive" : pastaOk ? "salvo na pasta de dados" : "salvo no navegador";
+  document.getElementById("infoTopo").textContent = `${pend} revis${pend === 1 ? "ão" : "ões"} para hoje · ${onde}`;
+  const b = document.getElementById("nuvemBtn"); if (!b) return;
+  b.style.display = PODE_GOOGLE ? "" : "none";
+  b.textContent = { fora: "☁ Entrar com Google", conectando: "☁ Conectando…", salvando: "☁ Sincronizando…", ok: "☁ Sincronizado " + nuvem.ultima, reconectar: "☁ Reconectar", erro: "☁ Erro — tentar de novo" }[e];
+  b.title = nuvem.conta ? "Conta: " + nuvem.conta : "";
+}
+function pedirToken(prompt) {
+  return carregarGIS().then(() => new Promise((ok, erro) => {
+    if (!nuvem.cliente) nuvem.cliente = google.accounts.oauth2.initTokenClient({ client_id: GOOGLE_CLIENT_ID, scope: ESCOPO_DRIVE, callback: () => {} });
+    nuvem.cliente.callback = r => { if (r.error) return erro(new Error(r.error)); nuvem.token = r.access_token; nuvem.expira = Date.now() + (Number(r.expires_in || 3600) - 120) * 1000; ok(); };
+    nuvem.cliente.error_callback = e => erro(new Error(e && e.type === "popup_closed" ? "janela fechada" : e && e.type === "popup_failed_to_open" ? "pop-up bloqueado" : "login cancelado"));
+    nuvem.cliente.requestAccessToken({ prompt });
+  }));
+}
+async function entrarGoogle() {
+  try { marcaNuvem("conectando"); renderManter(); await pedirToken(lerG() ? "" : "consent"); gravarG("1"); await sincronizar(); buscarConta(); renderManter(); }
+  catch (e) { marcaNuvem("erro", "Não foi possível entrar (" + e.message + ")."); renderManter(); }
+}
+function sairGoogle() {
+  if (!confirm("Sair da conta Google neste aparelho? O progresso continua no Drive e neste navegador.")) return;
+  try { if (nuvem.token && window.google) google.accounts.oauth2.revoke(nuvem.token, () => {}); } catch (e) {}
+  Object.assign(nuvem, { token: null, expira: 0, arqId: null, conta: "", ultima: "" }); gravarG(null); marcaNuvem("fora"); renderManter();
+}
+function renovarToken() {
+  if (nuvem.renovando) return; nuvem.renovando = true;
+  pedirToken("").then(() => { nuvem.renovando = false; agendarNuvem(); }, () => { nuvem.renovando = false; marcaNuvem("reconectar"); });
+}
+async function api(url, op = {}) {
+  const r = await fetch(url, Object.assign({}, op, { headers: Object.assign({ Authorization: "Bearer " + nuvem.token }, op.headers || {}) }));
+  if (r.status === 401) { nuvem.token = null; throw new Error("401"); }
+  if (!r.ok) throw new Error("Drive " + r.status);
+  return r;
+}
+async function lerNuvem() {
+  if (!nuvem.arqId) {
+    const q = encodeURIComponent(`name='${ARQ_NUVEM}'`);
+    const r = await (await api(`https://www.googleapis.com/drive/v3/files?spaces=appDataFolder&fields=files(id,modifiedTime)&q=${q}`)).json();
+    nuvem.arqId = r.files && r.files.length ? r.files[0].id : null;
+  }
+  if (!nuvem.arqId) return null;
+  return (await api(`https://www.googleapis.com/drive/v3/files/${nuvem.arqId}?alt=media`)).json();
+}
+async function gravarNuvem(obj) {
+  const corpo = JSON.stringify(obj);
+  if (nuvem.arqId) { await api(`https://www.googleapis.com/upload/drive/v3/files/${nuvem.arqId}?uploadType=media`, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: corpo }); return; }
+  const b = "titulousg" + Date.now();
+  const multi = `--${b}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${JSON.stringify({ name: ARQ_NUVEM, parents: ["appDataFolder"] })}\r\n--${b}\r\nContent-Type: application/json\r\n\r\n${corpo}\r\n--${b}--`;
+  const r = await (await api("https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id", { method: "POST", headers: { "Content-Type": "multipart/related; boundary=" + b }, body: multi })).json();
+  nuvem.arqId = r.id;
+}
+async function buscarConta() {
+  try { const r = await (await api("https://www.googleapis.com/drive/v3/about?fields=user(displayName,emailAddress)")).json(); nuvem.conta = r.user ? (r.user.emailAddress || r.user.displayName || "") : ""; atualizarTopo(); } catch (e) {}
+}
+const assinatura = d => JSON.stringify(Object.assign({}, d, { atualizado: "" }));
+async function sincronizar() {
+  if (!nuvem.token || Date.now() > nuvem.expira) { marcaNuvem("reconectar"); return; }
+  if (nuvem.ocupado) { nuvem.deNovo = true; return; }
+  nuvem.ocupado = true; marcaNuvem("salvando");
+  try {
+    const remoto = await lerNuvem();
+    const antes = assinatura(dados);
+    if (remoto) dados = mesclar(dados, remoto);       // mescla com o estado ATUAL (respostas dadas durante a leitura não se perdem)
+    const mudou = assinatura(dados) !== antes;
+    dados.atualizado = new Date().toISOString();
+    try { localStorage.setItem(CHAVE, JSON.stringify(dados)); } catch (e) {}
+    await gravarNuvem(dados);
+    nuvem.ultima = new Date().toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
+    marcaNuvem("ok");
+    if (mudou && modo !== "sessao") renderManter();   // chegaram respostas de outro aparelho
+  } catch (e) { marcaNuvem(e.message === "401" ? "reconectar" : "erro", "Falha ao sincronizar (" + e.message + ")."); }
+  nuvem.ocupado = false;
+  if (nuvem.deNovo) { nuvem.deNovo = false; agendarNuvem(); }
+}
+function agendarNuvem() { if (!PODE_GOOGLE || nuvem.estado === "fora" || !nuvem.token) return; clearTimeout(nuvem.timer); nuvem.timer = setTimeout(sincronizar, 3000); }
+
+// junta o progresso de dois aparelhos sem perder respostas
+function recalcularRevisao(resp) {
+  const rev = {};
+  Object.entries(resp).forEach(([id, rs]) => {
+    let r = null;
+    rs.forEach(x => {
+      if (!x.certa) r = { etapa: 0, proxima: somaDias(x.data, INTERVALOS[0]) };
+      else if (r && r.proxima <= x.data) { const e = r.etapa + 1; r = e >= INTERVALOS.length ? null : { etapa: e, proxima: somaDias(x.data, INTERVALOS[e]) }; }
+    });
+    if (r) rev[id] = r;
+  });
+  return rev;
+}
+function mesclar(a, b) {
+  a = Object.assign(vazio(), a); b = Object.assign(vazio(), b);
+  const r = Object.assign(vazio(), (b.atualizado || "") > (a.atualizado || "") ? b : a);
+  const resp = {};
+  new Set([...Object.keys(a.respostas), ...Object.keys(b.respostas)]).forEach(id => {
+    const A = a.respostas[id] || [], B = b.respostas[id] || [], conta = {};
+    A.forEach(x => { const k = x.data + "|" + x.escolha; conta[k] = (conta[k] || 0) + 1; });
+    const extra = B.filter(x => { const k = x.data + "|" + x.escolha; if (conta[k]) { conta[k]--; return false; } return true; });
+    resp[id] = [...A, ...extra].map((x, i) => [x, i]).sort((p, q) => p[0].data.localeCompare(q[0].data) || p[1] - q[1]).map(p => p[0]);
+  });
+  r.respostas = resp;
+  r.revisao = recalcularRevisao(resp);
+  r.lidos = Object.assign({}, b.lidos, a.lidos);
+  r.problemas = Object.assign({}, b.problemas, a.problemas);
+  const chaveSim = s => [s.data, s.titulo, s.certas, s.total, s.tempo, s.inicio || ""].join("|"), vistos = new Set();
+  r.simulados = [...a.simulados, ...b.simulados].filter(s => { const k = chaveSim(s); if (vistos.has(k)) return false; vistos.add(k); return true; }).sort((x, y) => (x.inicio || 0) - (y.inicio || 0));
+  const entregues = new Set(r.simulados.map(s => s.inicio).filter(Boolean));
+  const cands = [a.simAtual, b.simAtual].filter(s => s && s.sim && !entregues.has(s.sim.inicio))
+    .sort((x, y) => (y.sim.inicio - x.sim.inicio) || (Object.keys(y.escolhas || {}).length - Object.keys(x.escolhas || {}).length));
+  r.simAtual = cands[0] || null;
+  r.atualizado = (b.atualizado || "") > (a.atualizado || "") ? b.atualizado : a.atualizado;
+  return r;
+}
+
 let modo = "hoje", diaSel = null, sessao = null;
 const app = document.getElementById("app");
 
 function aviso() {
+  if (PODE_GOOGLE) return avisoGoogle() + (NA_WEB ? "" : avisoLocal());
+  return avisoLocal();
+}
+function avisoGoogle() {
+  const e = nuvem.estado;
+  if (e === "ok" || e === "salvando") return `<div class="aviso ok">☁ Progresso sincronizado com o seu Google Drive${nuvem.conta ? " (" + esc(nuvem.conta) + ")" : ""}${nuvem.ultima ? " · última vez às " + nuvem.ultima : ""}. Vale em qualquer computador ou celular. <button class="btn peq" data-acao="g-sair">Sair da conta</button></div>`;
+  if (e === "reconectar") return `<div class="aviso">☁ Sessão do Google expirada — suas respostas continuam salvas neste navegador. <button class="btn pri peq" data-acao="g-entrar">Reconectar ao Google</button></div>`;
+  if (e === "erro") return `<div class="aviso ruim">☁ ${esc(nuvem.msg || "Falha na sincronização.")} As respostas continuam salvas neste navegador. <button class="btn pri peq" data-acao="g-entrar">Tentar de novo</button></div>`;
+  if (e === "conectando") return `<div class="aviso">☁ Conectando ao Google…</div>`;
+  return `<div class="aviso">Entre com sua conta Google para usar <b>o mesmo progresso em qualquer computador ou celular</b> (fica guardado numa pasta oculta do aplicativo no seu Drive). <button class="btn pri peq" data-acao="g-entrar">Entrar com Google</button></div>`;
+}
+function avisoLocal() {
   if (NA_WEB) return `<div class="aviso">Versão de teste na internet: o progresso fica salvo <b>só neste navegador e aparelho</b> (o celular e o computador não compartilham as respostas).</div>`;
   if (!window.showDirectoryPicker) return `<div class="aviso">Abra o programa pelo atalho <b>Título USG</b> (Edge) para o progresso ser salvo também na Pasta de dados.</div>`;
   if (pastaPerdida) return `<div class="aviso ruim"><b>A pasta de dados não foi encontrada.</b> O progresso continua no navegador. <button class="btn pri peq" data-acao="pasta-nova">Escolher a pasta de dados</button> (${esc(PASTA_DADOS)})</div>`;
@@ -453,19 +639,31 @@ function telaHoje() {
     </div>
     <div class="linha" style="margin-top:12px">
       ${CONTEUDO[d.data] ? `<button class="btn ${dados.lidos[d.data] ? "" : "pri"}" data-acao="estudar" data-data="${d.data}">📖 ${dados.lidos[d.data] ? "Rever o resumo" : "1. Estudar o tema"}</button>` : ""}
-      <button class="btn ${!CONTEUDO[d.data] || dados.lidos[d.data] ? "pri" : ""}" data-acao="dia" data-data="${d.data}" ${qs.length || rev.length ? "" : "disabled"}>${CONTEUDO[d.data] ? "2. " : ""}${st.feitas && st.feitas === st.total ? "Refazer o dia" : "Começar"} (${qs.length} do dia${rev.length ? " + " + Math.min(rev.length, 10) + " de revisão" : ""})</button>
+      ${qs.length ? `<button class="btn ${!CONTEUDO[d.data] || dados.lidos[d.data] ? "pri" : ""}" data-acao="dia" data-data="${d.data}">${CONTEUDO[d.data] ? "2. " : ""}${st.feitas && st.feitas === st.total ? "Refazer o dia" : "Começar"} (${qs.length} do dia${rev.length ? " + " + Math.min(rev.length, 10) + " de revisão" : ""})</button>` : ""}
       <button class="btn" data-acao="revisoes" ${rev.length ? "" : "disabled"}>Só revisões (${rev.length})</button>
       <span class="esp" style="flex:1"></span>
       <span class="small muted">Correção:</span>
       <span class="chave"><button class="${dados.config.modo === "cada" ? "on" : ""}" data-acao="modo" data-v="cada">a cada questão</button><button class="${dados.config.modo === "fim" ? "on" : ""}" data-acao="modo" data-v="fim">no fim</button></span>
     </div>
-    ${qs.length ? "" : `<p class="small muted" style="margin:10px 0 0">O resumo e as questões deste dia chegam no lote da semana ${d.semana}.</p>`}
+    ${qs.length ? "" : acaoEspecial(d) ? `<div class="linha" style="margin-top:12px">${acaoEspecial(d)}</div>` : `<p class="small muted" style="margin:10px 0 0">${d.area === "rev" || d.area === "sim" ? "Dia de revisão: faça as revisões pendentes e releia os resumos dos temas mais fracos (tela Desempenho)." : `O resumo e as questões deste dia chegam no lote da semana ${d.semana}.`}</p>`}
   </div>
   <div class="card"><div class="linha" style="justify-content:space-between">
     <div class="small muted">Banco atual: <b>${totalQ}</b> questões · você já respondeu <b>${resp}</b>.</div>
     <div class="linha"><button class="btn peq" data-acao="anterior" data-data="${d.data}">◀ dia anterior</button><button class="btn peq" data-acao="ir-hoje">hoje</button><button class="btn peq" data-acao="seguinte" data-data="${d.data}">dia seguinte ▶</button></div>
   </div></div>`;
   return h;
+}
+
+// dias de simulado, correção, treino por área e pontos fracos (semanas sem lote próprio de questões)
+function acaoEspecial(d) {
+  const t = d.tema;
+  if (/SIMULADO/.test(t)) return `<button class="btn pri" data-acao="sim-novo" data-n="50">⏱ Iniciar o simulado (50 questões, 2h15)</button>${dados.simAtual ? '<button class="btn" data-acao="sim-continuar">Continuar o simulado em andamento</button>' : ""}`;
+  if (/Correção dos erros/.test(t)) return dados.simulados.length ? `<button class="btn pri" data-acao="sim-erradas">Refazer as erradas do último simulado</button>` : `<span class="small muted">Faça o simulado antes (tela Simulados).</span>`;
+  if (/Tema mais fraco/.test(t)) return `<button class="btn pri" data-acao="treino-fracos">Treino: 15 questões dos seus 3 temas mais fracos</button>`;
+  if (/^Mista$/.test(t)) return `<button class="btn pri" data-acao="treino" data-area="">Treino misto: 15 questões</button>`;
+  const area = /Física|Doppler/.test(t) ? "fis" : /[Gg]inecologia/.test(t) ? "gine" : /[Oo]bstetrícia/.test(t) ? "obst" : /[Mm]ama/.test(t) ? "mama" : "";
+  if (area) return `<button class="btn pri" data-acao="treino" data-area="${area}">Treino: 15 questões de ${esc(AREA[area][0])}</button>`;
+  return "";
 }
 
 function telaEstudo() {
@@ -557,12 +755,12 @@ function telaProvas() {
 }
 
 /* ---------- sessão de questões ---------- */
-function novaSessao(ids, titulo, revs) {
+function novaSessao(ids, titulo, revs, sim) {
   if (!ids.length) { toast("Nenhuma questão para fazer."); return; }
   // a ordem das alternativas é sorteada a cada sessão (o gabarito não vira padrão decorado)
   const ordem = {};
   ids.forEach(id => { const o = Q[id].alternativas.map((_, k) => k); for (let i = o.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [o[i], o[j]] = [o[j], o[i]]; } ordem[id] = o; });
-  sessao = { titulo, ids, i: 0, escolhas: {}, corrigidas: {}, modo: dados.config.modo, fim: false, rev: new Set(revs || []), ordem };
+  sessao = { titulo, ids, i: 0, escolhas: {}, corrigidas: {}, modo: sim ? "fim" : dados.config.modo, fim: false, rev: new Set(revs || []), ordem, sim: sim || null };
   modo = "sessao"; render();
 }
 // rótulo antes da explicação, sem repetir quando o próprio texto já começa com “Correta…” / “É a INCORRETA…”
@@ -580,13 +778,14 @@ function sessaoDoDia(data) {
 function telaSessao() {
   const s = sessao;
   if (s.fim) return telaResultado();
+  if (s.sim) return telaSimuladoQ();
   const id = s.ids[s.i], q = Q[id], esc_ = s.escolhas[id], corr = s.corrigidas[id];
   const ehRev = s.rev.has(id);
   let h = `<div class="card">
     <div class="q-topo"><div class="small muted">${esc(s.titulo)} · questão ${s.i + 1} de ${s.ids.length}</div>
-      <div class="linha">${tagArea(q.area)} ${ehRev ? '<span class="tag t-rev">revisão</span>' : ""}<button class="btn peq" data-acao="sair">Sair</button></div></div>
+      <div class="linha">${tagArea(q.area)}${tagImg(q)} ${ehRev ? '<span class="tag t-rev">revisão</span>' : ""}<button class="btn peq" data-acao="sair">Sair</button></div></div>
     <div class="prog"><i style="width:${100 * s.i / s.ids.length}%"></i></div>
-    <p class="enun">${esc(q.enunciado)}</p>
+    <p class="enun">${esc(q.enunciado)}</p>${figQ(q)}
     <div style="margin:-6px 0 12px">${linkEstudo(q)} <span class="muted small">${esc(q.tema)}</span></div>`;
   s.ordem[id].forEach((k, pos) => {
     const a = q.alternativas[k];
@@ -619,21 +818,33 @@ function painelEstudo(data, voltar) {
     <div class="linha" style="margin-top:14px"><button class="btn pri" data-acao="fechar-estudo">${voltar}</button></div>
   </div></div>`;
 }
+// imagem da questão: SVG desenhado (esquema) ou arquivo em imagens/ (exames anonimizados)
+const figQ = q => q.img ? `<div class="qfig">${/^<svg/.test(q.img) ? q.img : `<img src="${esc(q.img)}" alt="imagem da questão">`}${q.legenda ? `<div class="cap">${esc(q.legenda)}</div>` : ""}</div>` : "";
+const tagImg = q => q.img ? ' <span class="tag t-img">imagem</span>' : "";
 const linkEstudo = q => CONTEUDO[q.dia] ? `<button class="link-estudo" data-acao="ver-estudo" data-data="${q.dia}">📖 Estudar este tema</button>` : "";
 
 function telaResultado() {
-  const s = sessao, ids = s.ids.filter(id => s.escolhas[id] !== undefined);
+  const s = sessao, sim = !!s.resultado;
+  const ids = sim ? s.ids : s.ids.filter(id => s.escolhas[id] !== undefined);   // no simulado, as em branco também aparecem
   const certas = ids.filter(id => s.escolhas[id] === Q[id].correta);
   const erradas = ids.filter(id => s.escolhas[id] !== Q[id].correta);
-  let h = `<div class="card"><h2>Resultado — ${esc(s.titulo)}</h2>
+  let h = sim ? cardResultadoSimulado(s.resultado) + `<div class="card"><h2>Correção questão a questão</h2>`
+    : `<div class="card"><h2>Resultado — ${esc(s.titulo)}</h2>
     <div class="nums"><div class="num"><b style="color:var(--ok)">${certas.length}</b><span>certas</span></div>
     <div class="num"><b style="color:var(--bad)">${erradas.length}</b><span>erradas</span></div>
-    <div class="num"><b>${ids.length ? Math.round(100 * certas.length / ids.length) : 0}%</b><span>aproveitamento</span></div></div>
-    <div class="linha">${erradas.length ? `<button class="btn pri" data-acao="refazer-erradas">Refazer as ${erradas.length} erradas agora</button>` : ""}<button class="btn" data-acao="ir-hoje">Voltar para Hoje</button></div>
-    <p class="small muted" style="margin:10px 0 0">As erradas entraram na fila de revisão (voltam amanhã).</p></div><div class="card">`;
+    <div class="num"><b>${ids.length ? Math.round(100 * certas.length / ids.length) : 0}%</b><span>aproveitamento</span></div></div>`;
+  h += `<div class="linha">${erradas.length ? `<button class="btn pri" data-acao="refazer-erradas">Refazer as ${erradas.length} ${sim ? "erradas e em branco" : "erradas"} agora</button>` : ""}<button class="btn" data-acao="ir-hoje">Voltar para Hoje</button></div>
+    <p class="small muted" style="margin:10px 0 0">As erradas entraram na fila de revisão (voltam amanhã)${sim ? "; as em branco, não" : ""}.</p></div><div class="card">`;
   ids.forEach((id, n) => {
     const q = Q[id], e = s.escolhas[id], ok = e === q.correta;
-    h += `<div class="res-q"><div><span class="marca ${ok ? "ok" : "mal"}">${ok ? "✓" : "✗"}</span><b>${n + 1}.</b> ${esc(q.enunciado)}</div>
+    if (e === undefined) {
+      h += `<div class="res-q"><div><span class="marca mal">—</span><b>${n + 1}.</b> ${esc(q.enunciado)}</div>${figQ(q)}
+        <p class="small" style="margin:6px 0"><b class="muted">Em branco.</b> Correta: <b style="color:var(--ok)">${letra(id, q.correta)}) ${esc(q.alternativas[q.correta])}</b></p>
+        <p class="small" style="margin:4px 0"><b>Por que está certa:</b> ${esc(q.explicacoes[q.correta])} ${esc(q.comentario || "")}</p>
+        <div style="margin:2px 0 4px">${linkEstudo(q)}</div></div>`;
+      return;
+    }
+    h += `<div class="res-q"><div><span class="marca ${ok ? "ok" : "mal"}">${ok ? "✓" : "✗"}</span><b>${n + 1}.</b> ${esc(q.enunciado)}</div>${figQ(q)}
       <p class="small" style="margin:6px 0">Sua resposta: <b>${letra(id, e)}) ${esc(q.alternativas[e])}</b>${ok ? "" : `<br>Correta: <b style="color:var(--ok)">${letra(id, q.correta)}) ${esc(q.alternativas[q.correta])}</b>`}</p>
       <p class="small" style="margin:4px 0"><b>${ok ? "Por que está certa:" : "Por que a sua está errada:"}</b> ${esc(q.explicacoes[e])}</p>
       ${ok ? "" : `<p class="small" style="margin:4px 0"><b>Por que a correta está certa:</b> ${esc(q.explicacoes[q.correta])}</p>`}
@@ -645,23 +856,150 @@ function telaResultado() {
   return h;
 }
 
+/* ---------- simulados e treinos ---------- */
+const COTAS = { fis: 6, gine: 17, obst: 20, mama: 7 };   // proporção em 50 questões (ajustada para 25 e 10)
+const MIN_POR_Q = 2.7;                                   // 50 questões em 2h15
+function embaralhar(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+// ordem de preferência: nunca respondidas, depois erradas na última tentativa, depois o resto (cada grupo sorteado)
+function prioridade(ids) {
+  const nunca = [], erradas = [], resto = [];
+  embaralhar(ids.slice()).forEach(id => { const r = dados.respostas[id]; if (!r) nunca.push(id); else if (!r[r.length - 1].certa) erradas.push(id); else resto.push(id); });
+  return [...nunca, ...erradas, ...resto];
+}
+function sortearPorArea(n) {
+  const total = Object.values(COTAS).reduce((a, b) => a + b, 0), escolha = [], sobra = [];
+  Object.entries(COTAS).forEach(([ar, c]) => {
+    const pool = prioridade((window.QUESTOES || []).filter(q => q.area === ar).map(q => q.id)), k = Math.round(n * c / total);
+    escolha.push(...pool.slice(0, k)); sobra.push(...pool.slice(k));
+  });
+  const extra = prioridade(sobra); while (escolha.length < n && extra.length) escolha.push(extra.shift());
+  return embaralhar(escolha.slice(0, n));
+}
+const restanteDe = sim => sim.inicio + sim.duracao - Date.now();
+function fmtTempo(ms) { ms = Math.max(0, ms); const t = Math.floor(ms / 1000), h = Math.floor(t / 3600), m = Math.floor(t % 3600 / 60), s = t % 60; return (h ? h + ":" + pad(m) : m) + ":" + pad(s); }
+function fmtDuracao(ms) { const m = Math.round(ms / 60000); return m >= 60 ? Math.floor(m / 60) + "h" + pad(m % 60) : m + " min"; }
+
+function iniciarSimulado(n) {
+  if (dados.simAtual && !confirm("Já existe um simulado em andamento. Descartar e começar outro?")) return;
+  const ids = sortearPorArea(n);
+  if (ids.length < n) { toast("Banco insuficiente para esse simulado."); return; }
+  novaSessao(ids, `Simulado de ${n} questões`, [], { inicio: Date.now(), duracao: Math.round(n * MIN_POR_Q) * 60000, marcadas: [] });
+  guardarSimulado();
+}
+function guardarSimulado() { const s = sessao; dados.simAtual = { titulo: s.titulo, ids: s.ids, ordem: s.ordem, escolhas: s.escolhas, i: s.i, sim: s.sim }; salvar(); }
+function continuarSimulado() {
+  const a = dados.simAtual; if (!a) return;
+  sessao = { titulo: a.titulo, ids: a.ids, i: a.i || 0, escolhas: a.escolhas || {}, corrigidas: {}, modo: "fim", fim: false, rev: new Set(), ordem: a.ordem, sim: a.sim };
+  modo = "sessao";
+  if (restanteDe(a.sim) <= 0) { toast("O tempo acabou enquanto o programa estava fechado — simulado entregue."); entregarSimulado(); } else render();
+}
+function entregarSimulado() {
+  const s = sessao, certa = x => s.escolhas[x] === Q[x].correta;
+  s.ids.forEach(x => { if (s.escolhas[x] !== undefined) { registrar(x, s.escolhas[x]); s.corrigidas[x] = true; } });
+  const porArea = {};
+  s.ids.forEach(x => { const a = (porArea[Q[x].area] = porArea[Q[x].area] || { t: 0, c: 0 }); a.t++; if (certa(x)) a.c++; });
+  s.resultado = { data: hojeISO(), titulo: s.titulo, total: s.ids.length, certas: s.ids.filter(certa).length,
+    brancos: s.ids.filter(x => s.escolhas[x] === undefined).length, porArea,
+    tempo: Math.min(Date.now() - s.sim.inicio, s.sim.duracao), erradas: s.ids.filter(x => !certa(x)), inicio: s.sim.inicio };
+  dados.simulados.push(s.resultado); dados.simAtual = null; salvar();
+  s.fim = true; render();
+}
+function treino(area, titulo) {
+  const ids = prioridade((window.QUESTOES || []).filter(q => !area || q.area === area).map(q => q.id)).slice(0, 15);
+  novaSessao(embaralhar(ids), titulo);
+}
+function treinoImg() {
+  const ids = prioridade((window.QUESTOES || []).filter(q => q.img).map(q => q.id)).slice(0, 15);
+  novaSessao(embaralhar(ids), "Treino com imagens");
+}
+function temasFracos(k) {
+  const t = {};
+  Object.entries(dados.respostas).forEach(([id, rs]) => { const q = Q[id]; if (!q) return; const v = (t[q.tema] = t[q.tema] || { t: 0, c: 0 }); v.t++; if (rs[0].certa) v.c++; });
+  return Object.entries(t).filter(([, v]) => v.t >= 3).sort((a, b) => a[1].c / a[1].t - b[1].c / b[1].t).slice(0, k).map(([n]) => n);
+}
+function treinoFracos() {
+  const fr = temasFracos(3);
+  if (!fr.length) { toast("Ainda não há respostas suficientes para achar os temas mais fracos."); return; }
+  const ids = prioridade((window.QUESTOES || []).filter(q => fr.includes(q.tema)).map(q => q.id)).slice(0, 15);
+  novaSessao(embaralhar(ids), "Pontos fracos: " + fr.join(" · "));
+}
+const corPct = p => p >= 60 ? "var(--ok)" : "var(--bad)";
+
+function telaSimulados() {
+  const a = dados.simAtual;
+  let h = aviso() + `<div class="card"><h2>Simulados</h2>
+    <p class="small muted">Como na prova: questões sorteadas do banco inteiro (primeiro as que você nunca fez, depois as que errou), na proporção física ${COTAS.fis * 2}% · ginecologia ${COTAS.gine * 2}% · obstetrícia ${COTAS.obst * 2}% · mama ${COTAS.mama * 2}%, com ${MIN_POR_Q.toString().replace(".", ",")} min por questão e <b>sem correção até entregar</b>. Dá para pular, voltar e marcar questões para revisar. Se sair, o cronômetro continua correndo — como no dia da prova.</p>
+    <div class="linha">
+      ${a ? `<button class="btn pri" data-acao="sim-continuar">Continuar o simulado em andamento (${fmtTempo(restanteDe(a.sim))} restantes)</button>` : ""}
+      <button class="btn ${a ? "" : "pri"}" data-acao="sim-novo" data-n="50">Completo: 50 questões · 2h15</button>
+      <button class="btn" data-acao="sim-novo" data-n="25">Meio: 25 · ${fmtDuracao(Math.round(25 * MIN_POR_Q) * 60000)}</button>
+      <button class="btn" data-acao="sim-novo" data-n="10">Rápido: 10 · ${fmtDuracao(Math.round(10 * MIN_POR_Q) * 60000)}</button>
+      <button class="btn" data-acao="treino-img">Treino com imagens: 15 questões</button>
+    </div></div>`;
+  if (!dados.simulados.length) return h + `<div class="card muted">Nenhum simulado entregue ainda. Meta: 60% para passar — mire 75%.</div>`;
+  h += `<div class="card"><h3>Histórico</h3><table><tr><th>Data</th><th>Simulado</th><th>Nota</th><th>Por área</th><th>Tempo</th></tr>`;
+  dados.simulados.slice().reverse().forEach(r => {
+    const p = Math.round(100 * r.certas / r.total);
+    const areas = Object.entries(r.porArea).map(([k, v]) => `${AREA[k] ? AREA[k][0] : k} <b style="color:${corPct(100 * v.c / v.t)}">${Math.round(100 * v.c / v.t)}%</b>`).join(" · ");
+    h += `<tr><td>${br(r.data)}</td><td>${esc(r.titulo)}${r.brancos ? ` <span class="muted small">(${r.brancos} em branco)</span>` : ""}</td><td><b style="color:${corPct(p)}">${p}%</b> <span class="muted small">${r.certas}/${r.total}</span></td><td class="small">${areas}</td><td class="small">${fmtDuracao(r.tempo)}</td></tr>`;
+  });
+  return h + `</table><div class="linha" style="margin-top:10px"><button class="btn" data-acao="sim-erradas">Refazer as erradas do último simulado</button></div></div>`;
+}
+
+function telaSimuladoQ() {
+  const s = sessao, id = s.ids[s.i], q = Q[id], esc_ = s.escolhas[id], marc = s.sim.marcadas.includes(id), r = restanteDe(s.sim);
+  const resp = s.ids.filter(x => s.escolhas[x] !== undefined).length;
+  let h = `<div class="card">
+    <div class="q-topo"><div class="small muted">${esc(s.titulo)} · questão ${s.i + 1} de ${s.ids.length} · respondidas ${resp}</div>
+      <div class="linha"><span class="relogio ${r < 10 * 60000 ? "pouco" : ""}" id="relogio" title="tempo restante">⏱ ${fmtTempo(r)}</span>${tagArea(q.area)}${tagImg(q)}<button class="btn peq" data-acao="sair">Sair</button></div></div>
+    <div class="prog"><i style="width:${100 * resp / s.ids.length}%"></i></div>
+    <p class="enun">${esc(q.enunciado)}</p>${figQ(q)}`;
+  s.ordem[id].forEach((k, pos) => h += `<button class="alt ${k === esc_ ? "sel" : ""}" data-acao="escolher" data-k="${k}"><span class="l">${"ABCDE"[pos]})</span><span>${esc(q.alternativas[k])}</span></button>`);
+  h += `<div class="linha" style="margin-top:14px">
+    <button class="btn" data-acao="voltar" ${s.i ? "" : "disabled"}>◀ Anterior</button>
+    <button class="btn pri" data-acao="proxima" ${s.i + 1 < s.ids.length ? "" : "disabled"}>Próxima ▶</button>
+    <button class="btn" data-acao="sim-marcar">${marc ? "★ Marcada para revisar" : "☆ Marcar para revisar"}</button>
+    <span style="flex:1"></span>
+    <button class="btn peq" data-acao="problema" data-id="${id}">⚑ ${dados.problemas[id] ? "Marcada com problema" : "Questão com problema"}</button></div></div>
+  <div class="card"><div class="linha" style="justify-content:space-between"><b>Mapa da prova</b><button class="btn pri" data-acao="sim-entregar">Entregar o simulado</button></div>
+    <div class="grade">${s.ids.map((x, n) => `<button class="${s.escolhas[x] !== undefined ? "resp" : ""} ${s.sim.marcadas.includes(x) ? "marc" : ""} ${n === s.i ? "atual" : ""}" data-acao="sim-ir" data-i="${n}">${n + 1}</button>`).join("")}</div>
+    <div class="legenda">azul = respondida · traço laranja = marcada para revisar · contorno = questão atual. Teclas A–E escolhem; Enter avança.</div></div>`;
+  return h;
+}
+function cardResultadoSimulado(r) {
+  const p = Math.round(100 * r.certas / r.total);
+  let h = `<div class="card"><h2>${esc(r.titulo)} — nota <span style="color:${corPct(p)}">${p}%</span></h2>
+    <p class="small muted" style="margin:0 0 6px">${p >= 75 ? "Acima da meta de 75%: ótimo." : p >= 60 ? "Passaria (60%), mas ainda abaixo da meta de folga (75%)." : "Abaixo dos 60% de aprovação — foque nas áreas em vermelho."} Tempo usado: ${fmtDuracao(r.tempo)}${r.brancos ? ` · ${r.brancos} em branco (contam como erro)` : ""}.</p><div class="nums">`;
+  Object.entries(r.porArea).forEach(([k, v]) => { const pa = Math.round(100 * v.c / v.t); h += `<div class="num"><b style="color:${corPct(pa)}">${pa}%</b><span>${AREA[k] ? AREA[k][0] : k} · ${v.c}/${v.t}</span></div>`; });
+  return h + `</div></div>`;
+}
+
 /* ---------- render e eventos ---------- */
+setInterval(() => {
+  if (modo !== "sessao" || !sessao || !sessao.sim || sessao.fim) return;
+  const r = restanteDe(sessao.sim), el = document.getElementById("relogio");
+  if (el) { el.textContent = "⏱ " + fmtTempo(r); el.classList.toggle("pouco", r < 10 * 60000); }
+  if (r <= 0) { toast("Tempo esgotado — simulado entregue."); entregarSimulado(); }
+}, 1000);
 function renderManter() { const y = window.scrollY; render(); window.scrollTo(0, y); }
 function render() {
   document.getElementById("modos").value = modo === "sessao" || modo === "estudo" ? "" : modo;
   const pend = revisoesPendentes(hojeISO()).length;
-  document.getElementById("infoTopo").textContent = `${pend} revis${pend === 1 ? "ão" : "ões"} para hoje · ${pastaOk ? "salvo na pasta de dados" : "salvo no navegador"}`;
-  app.innerHTML = { hoje: telaHoje, agenda: telaAgenda, revisoes: telaRevisoes, desempenho: telaDesempenho, problemas: telaProblemas, provas: telaProvas, sessao: telaSessao, estudo: telaEstudo }[modo]();
+  atualizarTopo();
+  app.innerHTML = { hoje: telaHoje, agenda: telaAgenda, revisoes: telaRevisoes, desempenho: telaDesempenho, simulados: telaSimulados, problemas: telaProblemas, provas: telaProvas, sessao: telaSessao, estudo: telaEstudo }[modo]();
   window.scrollTo(0, 0);
 }
 document.getElementById("modos").addEventListener("change", e => {
-  if (modo === "sessao" && !sessao.fim && Object.keys(sessao.escolhas).length && !confirm("Sair das questões? As já corrigidas ficam salvas.")) { e.target.value = ""; return; }
+  if (modo === "sessao" && sessao.sim && !sessao.fim) toast("Simulado guardado — o cronômetro continua. Volte pela tela Simulados.");
+  else if (modo === "sessao" && !sessao.fim && Object.keys(sessao.escolhas).length && !confirm("Sair das questões? As já corrigidas ficam salvas.")) { e.target.value = ""; return; }
   modo = e.target.value; render();
 });
 app.addEventListener("click", e => {
   const b = e.target.closest("[data-acao]"); if (!b || b.disabled) return;
   const a = b.dataset.acao, s = sessao;
-  if (a === "pasta") conectarPasta(false);
+  if (a === "g-entrar") entrarGoogle();
+  else if (a === "g-sair") sairGoogle();
+  else if (a === "pasta") conectarPasta(false);
   else if (a === "pasta-nova") conectarPasta(true);
   else if (a === "modo") { dados.config.modo = b.dataset.v; salvar(); render(); }
   else if (a === "dia") sessaoDoDia(b.dataset.data);
@@ -674,18 +1012,36 @@ app.addEventListener("click", e => {
   else if (a === "abrir") { diaSel = b.dataset.data; modo = "hoje"; render(); }
   else if (a === "anterior" || a === "seguinte") { const n = somaDias(b.dataset.data, a === "anterior" ? -1 : 1); if (diaDe(n)) { diaSel = n; render(); } }
   else if (a === "ir-hoje") { diaSel = null; modo = "hoje"; render(); }
-  else if (a === "escolher") { s.escolhas[s.ids[s.i]] = +b.dataset.k; render(); }
+  else if (a === "sim-novo") iniciarSimulado(+b.dataset.n);
+  else if (a === "sim-continuar") continuarSimulado();
+  else if (a === "sim-ir") { s.i = +b.dataset.i; guardarSimulado(); render(); }
+  else if (a === "sim-marcar") { const id = s.ids[s.i], m = s.sim.marcadas; m.includes(id) ? m.splice(m.indexOf(id), 1) : m.push(id); guardarSimulado(); renderManter(); }
+  else if (a === "sim-entregar") {
+    const br_ = s.ids.filter(x => s.escolhas[x] === undefined).length, mc = s.sim.marcadas.length;
+    if (confirm(`Entregar o simulado?${br_ ? `\n${br_} questão(ões) em branco (contam como erro).` : ""}${mc ? `\n${mc} marcada(s) para revisar.` : ""}`)) entregarSimulado();
+  }
+  else if (a === "sim-erradas") {
+    const u = dados.simulados[dados.simulados.length - 1];
+    if (!u) { toast("Nenhum simulado entregue ainda."); return; }
+    novaSessao(u.erradas.filter(id => Q[id]), "Erradas do simulado de " + br(u.data));
+  }
+  else if (a === "treino") treino(b.dataset.area, b.dataset.area ? "Treino de " + AREA[b.dataset.area][0] : "Treino misto");
+  else if (a === "treino-fracos") treinoFracos();
+  else if (a === "treino-img") treinoImg();
+  else if (a === "escolher") { s.escolhas[s.ids[s.i]] = +b.dataset.k; if (s.sim) guardarSimulado(); render(); }
   else if (a === "corrigir") { const id = s.ids[s.i]; registrar(id, s.escolhas[id]); s.corrigidas[id] = true; salvar(); render(); }
   else if (a === "proxima") {
-    if (s.i + 1 < s.ids.length) { s.i++; render(); }
+    if (s.sim) { if (s.i + 1 < s.ids.length) { s.i++; guardarSimulado(); render(); } }
+    else if (s.i + 1 < s.ids.length) { s.i++; render(); }
     else {
       if (s.modo === "fim") { s.ids.forEach(x => { if (s.escolhas[x] !== undefined && !s.corrigidas[x]) { registrar(x, s.escolhas[x]); s.corrigidas[x] = true; } }); salvar(); }
       s.fim = true; render();
     }
   }
-  else if (a === "voltar") { s.i--; render(); }
+  else if (a === "voltar") { s.i--; if (s.sim) guardarSimulado(); render(); }
+  else if (a === "sair" && s.sim && !s.fim) { if (!confirm("Sair do simulado? Ele fica guardado, mas o cronômetro continua correndo (como na prova). Volte pela tela Simulados.")) return; guardarSimulado(); modo = "simulados"; render(); }
   else if (a === "sair") { if (s.modo === "fim" && Object.keys(s.escolhas).length && !confirm("Sair? No modo “corrigir no fim”, as respostas desta sessão não serão salvas.")) return; modo = "hoje"; render(); }
-  else if (a === "refazer-erradas") { const er = s.ids.filter(id => s.escolhas[id] !== undefined && s.escolhas[id] !== Q[id].correta); novaSessao(er, "Refazer erradas"); }
+  else if (a === "refazer-erradas") { const er = s.ids.filter(id => (s.resultado || s.escolhas[id] !== undefined) && s.escolhas[id] !== Q[id].correta); novaSessao(er, "Refazer erradas"); }
   else if (a === "problema") {
     const id = b.dataset.id, atual = dados.problemas[id];
     const nota = prompt("O que está errado ou confuso nesta questão? (a Sofia vai revisar)", atual ? atual.nota : "");
@@ -698,10 +1054,19 @@ document.addEventListener("keydown", e => {
   if (modo === "sessao" && sessao.verEstudo) { if (e.key === "Escape") { sessao.verEstudo = null; renderManter(); window.scrollTo(0, sessao.rolagem || 0); } return; }
   if (modo !== "sessao" || sessao.fim || e.target.tagName === "INPUT") return;
   const id = sessao.ids[sessao.i], pos = "abcde".indexOf(e.key.toLowerCase());   // tecla = letra mostrada na tela
-  if (pos >= 0 && !sessao.corrigidas[id] && pos < sessao.ordem[id].length) { sessao.escolhas[id] = sessao.ordem[id][pos]; render(); }
+  if (pos >= 0 && !sessao.corrigidas[id] && pos < sessao.ordem[id].length) { sessao.escolhas[id] = sessao.ordem[id][pos]; if (sessao.sim) guardarSimulado(); render(); }
   else if (e.key === "Enter") { const b = app.querySelector('[data-acao="corrigir"]:not([disabled]),[data-acao="proxima"]:not([disabled])'); if (b) b.click(); }
 });
 
+document.getElementById("nuvemBtn").addEventListener("click", () => {
+  if (nuvem.estado === "ok") { if (nuvem.token && Date.now() < nuvem.expira) sincronizar(); else renovarToken(); }
+  else if (nuvem.estado !== "conectando" && nuvem.estado !== "salvando") entrarGoogle();
+});
+if (PODE_GOOGLE) {
+  carregarGIS().catch(() => {});                      // deixa pronto para o 1º clique (o Google exige um clique para abrir a janela de login)
+  if (lerG()) nuvem.estado = "reconectar";            // já entrou antes neste aparelho: basta 1 clique, sem nova autorização
+  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") agendarNuvem(); });   // traz o que foi feito em outro aparelho
+}
 render();
 iniciarPasta();
 </script>
