@@ -20,7 +20,8 @@
   .conta{ position:relative; display:flex; flex-direction:column; align-items:flex-end; line-height:1.25; }
   .conta-email{ background:none; border:0; color:#fff; font:inherit; font-size:13.5px; font-weight:600; cursor:pointer; padding:2px 6px; border-radius:6px; max-width:260px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
   .conta-email:hover{ background:rgba(255,255,255,.12); }
-  .conta-email.entrar{ border:1px solid rgba(255,255,255,.55); padding:6px 14px; border-radius:20px; font-weight:600; }
+  .conta-email.entrar{ background:#fff; color:#1f2a35; padding:6px 14px; border-radius:20px; font-weight:600; }
+  .conta-email.entrar:hover{ background:#e9eef3; }
   .conta-status{ background:none; border:0; color:#cfd6de; font:inherit; font-size:12px; cursor:pointer; padding:0 6px; }
   .conta-status:hover{ color:#fff; }
   .conta-status .dot{ display:inline-block; width:7px; height:7px; border-radius:50%; margin-right:5px; vertical-align:1px; background:#3ccf7c; }
@@ -630,8 +631,8 @@ function aviso() {
 function avisoGoogle() {
   const e = nuvem.estado;
   // conectado, reconectar ou erro: o status fica no topo, junto do e-mail (sem faixa na página)
-  if (e !== "fora" || lerG()) return "";
-  return `<div class="aviso">Entre com sua conta Google para usar <b>o mesmo progresso em qualquer computador ou celular</b> (fica guardado numa pasta oculta do aplicativo no seu Drive). <button class="btn pri peq" data-acao="g-entrar">Entrar com Google</button></div>`;
+  // sem faixas na página: o login e o status ficam só no topo
+  return "";
 }
 function avisoLocal() {
   if (NA_WEB) return `<div class="aviso">Versão de teste na internet: o progresso fica salvo <b>só neste navegador e aparelho</b> (o celular e o computador não compartilham as respostas).</div>`;
