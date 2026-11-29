@@ -21,6 +21,9 @@
   *{ box-sizing:border-box; }
   html,body{ margin:0; background:var(--bg); color:var(--ink); font-family:Manrope,"Segoe UI",Roboto,Arial,sans-serif; font-size:15px; line-height:1.45; }
   header{ position:sticky; top:0; z-index:5; background:var(--verde); color:var(--off); display:flex; align-items:center; gap:14px; padding:10px 18px; flex-wrap:wrap; }
+  /* logo apagado ao fundo na tela inicial */
+  body.inicio::after{ content:""; position:fixed; left:50%; bottom:4vh; transform:translateX(-50%); width:min(90vw, 980px); aspect-ratio:2000/720; background:url("marca/logotipo-horizontal.png") center/contain no-repeat; opacity:.07; pointer-events:none; z-index:0; }
+  #app{ position:relative; z-index:1; }
   .marca{ display:flex; align-items:center; gap:10px; color:var(--off); text-decoration:none; }
   .marca img{ width:40px; height:40px; display:block; }
   .marca-txt{ display:flex; flex-direction:column; line-height:1.05; }
@@ -1056,6 +1059,7 @@ function render() {
   document.getElementById("modos").value = modo === "sessao" || modo === "estudo" ? "" : modo;
   const pend = revisoesPendentes(hojeISO()).length;
   atualizarTopo();
+  document.body.classList.toggle("inicio", modo === "hoje");
   app.innerHTML = { hoje: telaHoje, agenda: telaAgenda, revisoes: telaRevisoes, desempenho: telaDesempenho, simulados: telaSimulados, problemas: telaProblemas, provas: telaProvas, sessao: telaSessao, estudo: telaEstudo }[modo]();
   window.scrollTo(0, 0);
 }
