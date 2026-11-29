@@ -9,7 +9,7 @@
   const setor = i => `${abre}<path d="M210 6 L22 266 A290 290 0 0 0 398 266 Z" fill="#1e1e1e"/>${i}</svg>`;
   const linear = i => `${abre}<rect x="18" y="6" width="384" height="268" fill="#1e1e1e"/>${i}</svg>`;
   const preto = i => `${abre}${i}</svg>`;
-  const seta = (x1, y1, x2, y2) => `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#ffd400" stroke-width="2.5" marker-end="url(#sa)"/>`;
+  const seta = (x1, y1, x2, y2) => { const a = Math.atan2(y2 - y1, x2 - x1), L = 11, W = 0.42, p = g => (x2 - L * Math.cos(g)).toFixed(1) + " " + (y2 - L * Math.sin(g)).toFixed(1); return `<line x1="${x1}" y1="${y1}" x2="${(x2 - 8 * Math.cos(a)).toFixed(1)}" y2="${(y2 - 8 * Math.sin(a)).toFixed(1)}" stroke="#ffd400" stroke-width="2.5"/><path d="M${x2} ${y2} L${p(a - W)} L${p(a + W)}Z" fill="#ffd400"/>`; };
   const num = (x, y, n) => `<circle cx="${x}" cy="${y}" r="10" fill="#ffd400"/><text x="${x}" y="${y + 4.5}" text-anchor="middle" font-size="12" font-weight="700" fill="#000">${n}</text>`;
   const txt = (x, y, t, a = "start") => `<text x="${x}" y="${y}" fill="#e8e8e8" font-size="12" text-anchor="${a}">${t}</text>`;
   const mais = (x, y) => `<path d="M${x - 5} ${y}h10M${x} ${y - 5}v10" stroke="#7fd3ff" stroke-width="2"/>`;
