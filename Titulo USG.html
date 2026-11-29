@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Título USG — Escola de Ultrassonografia Toledo</title>
+<title>TUSGO — Escola de Ultrassonografia Toledo</title>
 <link rel="icon" type="image/png" sizes="32x32" href="marca/favicon-32.png">
 <link rel="icon" type="image/png" sizes="64x64" href="marca/favicon-64.png">
 <link rel="apple-touch-icon" href="marca/simbolo-192.png">
@@ -164,7 +164,7 @@
     <img src="marca/simbolo-192.png" alt="">
     <span class="marca-txt"><span class="marca-esc">Escola de Ultrassonografia</span><span class="marca-nome">TOLEDO</span></span>
   </a>
-  <span class="marca-app">Título USG<small>Ultrassonografia em GO · 2027</small></span>
+  <span class="marca-app">TUSGO<small>Ultrassonografia em GO · 2027</small></span>
   <select id="modos" title="Trocar de tela">
     <option value="hoje">Hoje</option>
     <option value="agenda">Agenda</option>
@@ -696,7 +696,7 @@ function avisoGoogle() {
 }
 function avisoLocal() {
   if (NA_WEB) return `<div class="aviso">Versão de teste na internet: o progresso fica salvo <b>só neste navegador e aparelho</b> (o celular e o computador não compartilham as respostas).</div>`;
-  if (!window.showDirectoryPicker) return `<div class="aviso">Abra o programa pelo atalho <b>Título USG</b> (Edge) para o progresso ser salvo também na Pasta de dados.</div>`;
+  if (!window.showDirectoryPicker) return `<div class="aviso">Abra o programa pelo atalho <b>TUSGO</b> (Edge) para o progresso ser salvo também na Pasta de dados.</div>`;
   if (pastaPerdida) return `<div class="aviso ruim"><b>A pasta de dados não foi encontrada.</b> O progresso continua no navegador. <button class="btn pri peq" data-acao="pasta-nova">Escolher a pasta de dados</button> (${esc(PASTA_DADOS)})</div>`;
   if (!pastaOk) return `<div class="aviso">${pasta ? "Nesta sessão o progresso está só no navegador." : "O progresso ainda está salvo só neste navegador."} <button class="btn peq" data-acao="pasta">${pasta ? "Reconectar a pasta de dados" : "Conectar pasta de dados"}</button> para guardar um arquivo (com cópia diária) em ${esc(PASTA_DADOS)}.</div>`;
   return "";
@@ -1075,7 +1075,7 @@ function telaLogin() {
   const con = nuvem.estado === "conectando";
   return `<div class="login"><div class="login-card">
     <img src="marca/logotipo-vertical.png" alt="Escola de Ultrassonografia Toledo">
-    <h1>Título USG</h1>
+    <h1>TUSGO</h1>
     <p class="sub">Preparação para o título de Ultrassonografia em Ginecologia e Obstetrícia · 2027</p>
     <button class="btn-google" data-acao="login-google" ${con ? "disabled" : ""}>${G_LOGO}${con ? "Conectando…" : "Entrar com Google"}</button>
     ${nuvem.estado === "erro" ? `<p class="login-erro">${esc(nuvem.msg)} Se a conta ainda não foi liberada, peça o cadastro como usuário de teste.</p>` : ""}
