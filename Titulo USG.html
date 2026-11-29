@@ -204,6 +204,10 @@
 <script src="questoes/imagens10.js"></script>
 <script src="questoes/imagens11.js"></script>
 <script src="questoes/imagens12.js"></script>
+<script src="questoes/imagens13.js"></script>
+<script src="questoes/imagens14.js"></script>
+<script src="questoes/imagens15.js"></script>
+<script src="questoes/redistribuir.js"></script>
 
 <script>
 "use strict";
@@ -470,8 +474,15 @@ async function iniciarPasta() {
 
 /* =================== questões e revisão espaçada =================== */
 const Q = {}; (window.QUESTOES || []).forEach(q => { Q[q.id] = q; });
-// questões extras (extra: true) ficam ligadas ao resumo do tema, mas não entram na sessão do dia — só em simulados e treinos
-const questoesDoDia = data => (window.QUESTOES || []).filter(q => q.dia === data && !q.extra);
+// questões extras (extra: true) ficam ligadas ao resumo do tema e entram em simulados e treinos;
+// no bloco do dia, entram só as necessárias para garantir pelo menos MIN_IMG_DIA questões com imagem
+const MIN_IMG_DIA = 2, _cacheDia = {};
+const questoesDoDia = data => {
+  if (_cacheDia[data]) return _cacheDia[data];
+  const todas = window.QUESTOES || [], base = todas.filter(q => q.dia === data && !q.extra);
+  const falta = base.length ? MIN_IMG_DIA - base.filter(q => q.img).length : 0;
+  return (_cacheDia[data] = falta > 0 ? base.concat(todas.filter(q => q.dia === data && q.extra && q.img).slice(0, falta)) : base);
+};
 const INTERVALOS = [1, 3, 7, 15];      // dias até cada revisão; acertou na última → sai da fila
 function revisoesPendentes(ate) { return Object.entries(dados.revisao).filter(([id, r]) => Q[id] && r.proxima <= ate).map(([id]) => id); }
 function registrar(id, escolha) {
