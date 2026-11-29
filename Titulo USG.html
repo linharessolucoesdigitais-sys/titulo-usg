@@ -3,26 +3,41 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Título USG — estudo para o título de Ultrassonografia em GO</title>
+<title>Título USG — Escola de Ultrassonografia Toledo</title>
+<link rel="icon" type="image/png" sizes="32x32" href="marca/favicon-32.png">
+<link rel="icon" type="image/png" sizes="64x64" href="marca/favicon-64.png">
+<link rel="apple-touch-icon" href="marca/simbolo-192.png">
+<meta name="theme-color" content="#0D3832">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
   :root{
-    --ink:#1b1f24; --muted:#5b6470; --line:#d9dee5; --bg:#f4f6f9; --card:#fff;
-    --pri:#0e6b75; --pri-soft:#e3f2f3; --ok:#0f7a4a; --ok-soft:#e7f5ee; --bad:#b3261e; --bad-soft:#fdecea;
+    /* identidade visual: Escola de Ultrassonografia Toledo (família CUTO) */
+    --verde:#0D3832; --verde2:#1F6A57; --off:#F2F0EA; --ouro:#C9A246;
+    --ink:#14211e; --muted:#5a6762; --line:#dcd8cd; --bg:#F2F0EA; --card:#fff;
+    --pri:#1F6A57; --pri-soft:#e3eee8; --ok:#0f7a4a; --ok-soft:#e7f5ee; --bad:#b3261e; --bad-soft:#fdecea;
     --warn:#b4480c; --warn-soft:#fff1e6; --gine:#0f7a4a; --obst:#1f5fae; --mama:#b3261e; --fis:#6b3fa0; --rev:#7a7f87;
   }
   *{ box-sizing:border-box; }
-  html,body{ margin:0; background:var(--bg); color:var(--ink); font-family:"Segoe UI",Roboto,Arial,sans-serif; font-size:15px; line-height:1.45; }
-  header{ position:sticky; top:0; z-index:5; background:#1f2a35; color:#fff; display:flex; align-items:center; gap:14px; padding:10px 18px; flex-wrap:wrap; }
-  header h1{ font-size:18px; margin:0; font-weight:700; letter-spacing:.01em; }
-  header h1 small{ font-weight:400; opacity:.75; font-size:13px; margin-left:6px; }
+  html,body{ margin:0; background:var(--bg); color:var(--ink); font-family:Manrope,"Segoe UI",Roboto,Arial,sans-serif; font-size:15px; line-height:1.45; }
+  header{ position:sticky; top:0; z-index:5; background:var(--verde); color:var(--off); display:flex; align-items:center; gap:14px; padding:10px 18px; flex-wrap:wrap; }
+  .marca{ display:flex; align-items:center; gap:10px; color:var(--off); text-decoration:none; }
+  .marca img{ width:40px; height:40px; display:block; }
+  .marca-txt{ display:flex; flex-direction:column; line-height:1.05; }
+  .marca-esc{ font-size:10.5px; font-weight:700; letter-spacing:.09em; text-transform:uppercase; opacity:.9; }
+  .marca-nome{ font-size:21px; font-weight:800; letter-spacing:.14em; }
+  .marca-app{ font-size:12px; font-weight:600; color:var(--ouro); border-left:1px solid rgba(242,240,234,.3); padding-left:12px; line-height:1.25; }
+  .marca-app small{ display:block; color:#c9d6cf; font-weight:500; font-size:11px; }
+  @media (max-width:560px){ .marca-app{ display:none; } .marca img{ width:34px; height:34px; } .marca-nome{ font-size:18px; } }
+  .card h2, .estudo h2{ font-family:"Cormorant Garamond",Georgia,serif; font-weight:700; color:var(--verde); }
   header select{ font-size:14px; padding:5px 8px; border-radius:6px; border:0; }
   header .esp{ flex:1; }
   .conta{ position:relative; display:flex; flex-direction:column; align-items:flex-end; line-height:1.25; }
   .conta-email{ background:none; border:0; color:#fff; font:inherit; font-size:13.5px; font-weight:600; cursor:pointer; padding:2px 6px; border-radius:6px; max-width:260px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
   .conta-email:hover{ background:rgba(255,255,255,.12); }
-  .conta-email.entrar{ background:#fff; color:#1f2a35; padding:6px 14px; border-radius:20px; font-weight:600; }
-  .conta-email.entrar:hover{ background:#e9eef3; }
-  .conta-status{ background:none; border:0; color:#cfd6de; font:inherit; font-size:12px; cursor:pointer; padding:0 6px; }
+  .conta-email.entrar{ background:#fff; color:var(--verde); padding:6px 14px; border-radius:20px; font-weight:600; }
+  .conta-email.entrar:hover{ background:var(--off); }
+  .conta-status{ background:none; border:0; color:#c9d6cf; font:inherit; font-size:12px; cursor:pointer; padding:0 6px; }
   .conta-status:hover{ color:#fff; }
   .conta-status .dot{ display:inline-block; width:7px; height:7px; border-radius:50%; margin-right:5px; vertical-align:1px; background:#3ccf7c; }
   .conta-status .dot.amarelo{ background:#f0b429; } .conta-status .dot.vermelho{ background:#ff6b5e; } .conta-status .dot.cinza{ background:#9aa4ae; }
@@ -34,7 +49,7 @@
   header .info{ font-size:13px; opacity:.85; }
   main{ max-width:920px; margin:0 auto; padding:18px; }
   .card{ background:var(--card); border:1px solid var(--line); border-radius:10px; padding:16px 18px; margin:0 0 14px; }
-  .card h2{ margin:0 0 6px; font-size:19px; }
+  .card h2{ margin:0 0 6px; font-size:22px; }
   .card h3{ margin:0 0 6px; font-size:16px; }
   .muted{ color:var(--muted); } .small{ font-size:13px; }
   .btn{ display:inline-block; font:inherit; font-size:14px; padding:8px 14px; border-radius:7px; border:1px solid var(--line); background:#fff; color:var(--ink); cursor:pointer; }
@@ -90,7 +105,7 @@
   .chave button.on{ background:var(--pri); color:#fff; }
   /* resumo de estudo */
   .estudo{ font-size:15.5px; line-height:1.55; }
-  .estudo h3{ font-size:17px; margin:20px 0 6px; color:#1f2a35; border-bottom:2px solid var(--pri-soft); padding-bottom:3px; }
+  .estudo h3{ font-size:17px; margin:20px 0 6px; color:var(--verde); border-bottom:2px solid var(--pri-soft); padding-bottom:3px; }
   .estudo h3:first-child{ margin-top:4px; }
   .estudo p{ margin:0 0 9px; } .estudo ul,.estudo ol{ margin:0 0 10px; padding-left:22px; } .estudo li{ margin:0 0 4px; }
   .estudo table{ margin:6px 0 12px; } .estudo td,.estudo th{ vertical-align:top; } .estudo th{ background:var(--bg); color:var(--ink); text-transform:none; font-size:13.5px; letter-spacing:0; }
@@ -105,7 +120,7 @@
   .modal .card{ max-width:860px; width:100%; margin:0; }
   .modal .topo{ position:sticky; top:-18px; background:#fff; padding:10px 0 8px; margin:-6px 0 8px; border-bottom:1px solid var(--line); z-index:1; }
   .link-estudo{ font:inherit; font-size:13px; background:none; border:0; color:var(--pri); cursor:pointer; padding:0; text-decoration:underline; }
-  #toast{ position:fixed; bottom:18px; left:50%; transform:translateX(-50%); background:#1f2a35; color:#fff; padding:9px 16px; border-radius:8px; font-size:14px; opacity:0; transition:opacity .25s; pointer-events:none; }
+  #toast{ position:fixed; bottom:18px; left:50%; transform:translateX(-50%); background:var(--verde); color:var(--off); padding:9px 16px; border-radius:8px; font-size:14px; opacity:0; transition:opacity .25s; pointer-events:none; }
   #toast.on{ opacity:1; }
   /* imagem da questão */
   .qfig{ text-align:center; margin:0 0 14px; }
@@ -129,7 +144,11 @@
 </head>
 <body>
 <header>
-  <h1>Título USG <small>Ultrassonografia em GO · 2027</small></h1>
+  <a class="marca" href="#" onclick="return false" aria-label="Escola de Ultrassonografia Toledo">
+    <img src="marca/simbolo-192.png" alt="">
+    <span class="marca-txt"><span class="marca-esc">Escola de Ultrassonografia</span><span class="marca-nome">TOLEDO</span></span>
+  </a>
+  <span class="marca-app">Título USG<small>Ultrassonografia em GO · 2027</small></span>
   <select id="modos" title="Trocar de tela">
     <option value="hoje">Hoje</option>
     <option value="agenda">Agenda</option>
