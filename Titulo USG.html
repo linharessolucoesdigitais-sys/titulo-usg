@@ -17,6 +17,19 @@
   header h1 small{ font-weight:400; opacity:.75; font-size:13px; margin-left:6px; }
   header select{ font-size:14px; padding:5px 8px; border-radius:6px; border:0; }
   header .esp{ flex:1; }
+  .conta{ position:relative; display:flex; flex-direction:column; align-items:flex-end; line-height:1.25; }
+  .conta-email{ background:none; border:0; color:#fff; font:inherit; font-size:13.5px; font-weight:600; cursor:pointer; padding:2px 6px; border-radius:6px; max-width:260px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .conta-email:hover{ background:rgba(255,255,255,.12); }
+  .conta-email.entrar{ border:1px solid rgba(255,255,255,.55); padding:6px 14px; border-radius:20px; font-weight:600; }
+  .conta-status{ background:none; border:0; color:#cfd6de; font:inherit; font-size:12px; cursor:pointer; padding:0 6px; }
+  .conta-status:hover{ color:#fff; }
+  .conta-status .dot{ display:inline-block; width:7px; height:7px; border-radius:50%; margin-right:5px; vertical-align:1px; background:#3ccf7c; }
+  .conta-status .dot.amarelo{ background:#f0b429; } .conta-status .dot.vermelho{ background:#ff6b5e; } .conta-status .dot.cinza{ background:#9aa4ae; }
+  .conta-menu{ position:absolute; top:100%; right:0; margin-top:8px; background:#fff; color:var(--ink); border:1px solid var(--line); border-radius:10px; box-shadow:0 10px 28px rgba(0,0,0,.22); min-width:220px; padding:6px; z-index:30; }
+  .conta-menu-topo{ font-size:12.5px; color:var(--muted); padding:6px 10px 8px; border-bottom:1px solid var(--line); margin-bottom:4px; word-break:break-all; }
+  .conta-menu button{ display:block; width:100%; text-align:left; font:inherit; font-size:14px; background:none; border:0; padding:8px 10px; border-radius:6px; cursor:pointer; color:var(--ink); }
+  .conta-menu button:hover{ background:var(--bg); }
+  .conta-menu button[data-m="sair"]{ color:var(--bad); }
   header .info{ font-size:13px; opacity:.85; }
   main{ max-width:920px; margin:0 auto; padding:18px; }
   .card{ background:var(--card); border:1px solid var(--line); border-radius:10px; padding:16px 18px; margin:0 0 14px; }
@@ -126,8 +139,16 @@
     <option value="provas">Provas antigas (CBR)</option>
   </select>
   <span class="esp"></span>
-  <button class="btn peq" id="nuvemBtn" style="display:none"></button>
   <span class="info" id="infoTopo"></span>
+  <div class="conta" id="contaBox" style="display:none">
+    <button class="conta-email" id="contaEmail" aria-haspopup="menu"></button>
+    <button class="conta-status" id="contaStatus"></button>
+    <div class="conta-menu" id="contaMenu" role="menu" hidden>
+      <div class="conta-menu-topo" id="contaMenuTopo"></div>
+      <button data-m="sync" role="menuitem">Sincronizar agora</button>
+      <button data-m="sair" role="menuitem">Sair da conta</button>
+    </div>
+  </div>
 </header>
 <main id="app"></main>
 <div id="toast"></div>
@@ -479,12 +500,20 @@ function carregarGIS() {
 function marcaNuvem(st, msg) { nuvem.estado = st; nuvem.msg = msg || ""; atualizarTopo(); }
 function atualizarTopo() {
   const pend = revisoesPendentes(hojeISO()).length, e = nuvem.estado;
-  const onde = PODE_GOOGLE && (e === "ok" || e === "salvando") ? "salvo no Google Drive" : pastaOk ? "salvo na pasta de dados" : "salvo no navegador";
-  document.getElementById("infoTopo").textContent = `${pend} revis${pend === 1 ? "ão" : "ões"} para hoje · ${onde}`;
-  const b = document.getElementById("nuvemBtn"); if (!b) return;
-  b.style.display = PODE_GOOGLE ? "" : "none";
-  b.textContent = { fora: "☁ Entrar com Google", conectando: "☁ Conectando…", salvando: "☁ Sincronizando…", ok: "☁ Sincronizado " + nuvem.ultima, reconectar: "☁ Reconectar", erro: "☁ Erro — tentar de novo" }[e];
-  b.title = nuvem.conta ? "Conta: " + nuvem.conta : "";
+  const onde = PODE_GOOGLE ? "" : " · " + (pastaOk ? "salvo na pasta de dados" : "salvo no navegador");
+  document.getElementById("infoTopo").textContent = `${pend} revis${pend === 1 ? "ão" : "ões"} para hoje${onde}`;
+  const box = document.getElementById("contaBox"); if (!box) return;
+  box.style.display = PODE_GOOGLE ? "" : "none";
+  const em = document.getElementById("contaEmail"), st = document.getElementById("contaStatus"), fora = e === "fora" || (e === "conectando" && !lerG());
+  em.classList.toggle("entrar", fora);
+  em.textContent = fora ? (e === "conectando" ? "Conectando…" : "Entrar com Google") : (nuvem.conta || "Conta Google") + " ▾";
+  em.title = nuvem.conta || "";
+  st.style.display = fora ? "none" : "";
+  const [cor, texto] = { conectando: ["cinza", "Conectando…"], salvando: ["cinza", "Sincronizando…"], ok: ["", "Sincronizado" + (nuvem.ultima ? " às " + nuvem.ultima : "")],
+    reconectar: ["amarelo", "Toque para reconectar"], erro: ["vermelho", "Erro — toque para tentar"] }[e] || ["cinza", ""];
+  st.innerHTML = `<span class="dot ${cor}"></span>${texto}`;
+  st.title = e === "erro" ? nuvem.msg : "";
+  document.getElementById("contaMenuTopo").textContent = nuvem.conta ? "Conectado como " + nuvem.conta : "Conta Google";
 }
 function pedirToken(prompt) {
   return carregarGIS().then(() => new Promise((ok, erro) => {
@@ -495,13 +524,12 @@ function pedirToken(prompt) {
   }));
 }
 async function entrarGoogle() {
-  try { marcaNuvem("conectando"); renderManter(); await pedirToken(lerG() ? "" : "consent"); gravarG("1"); await sincronizar(); buscarConta(); renderManter(); }
+  try { marcaNuvem("conectando"); renderManter(); await pedirToken(lerG() ? "" : "consent"); if (!lerG()) gravarG("1"); await sincronizar(); await buscarConta(); renderManter(); }
   catch (e) { marcaNuvem("erro", "Não foi possível entrar (" + e.message + ")."); renderManter(); }
 }
 function sairGoogle() {
-  if (!confirm("Sair da conta Google neste aparelho? O progresso continua no Drive e neste navegador.")) return;
   try { if (nuvem.token && window.google) google.accounts.oauth2.revoke(nuvem.token, () => {}); } catch (e) {}
-  Object.assign(nuvem, { token: null, expira: 0, arqId: null, conta: "", ultima: "" }); gravarG(null); marcaNuvem("fora"); renderManter();
+  Object.assign(nuvem, { token: null, expira: 0, arqId: null, conta: "", ultima: "" }); gravarG(null); marcaNuvem("fora"); renderManter(); toast("Você saiu da conta. O progresso continua no Drive e neste navegador.");
 }
 function renovarToken() {
   if (nuvem.renovando) return; nuvem.renovando = true;
@@ -531,7 +559,7 @@ async function gravarNuvem(obj) {
   nuvem.arqId = r.id;
 }
 async function buscarConta() {
-  try { const r = await (await api("https://www.googleapis.com/drive/v3/about?fields=user(displayName,emailAddress)")).json(); nuvem.conta = r.user ? (r.user.emailAddress || r.user.displayName || "") : ""; atualizarTopo(); } catch (e) {}
+  try { const r = await (await api("https://www.googleapis.com/drive/v3/about?fields=user(displayName,emailAddress)")).json(); nuvem.conta = r.user ? (r.user.emailAddress || r.user.displayName || "") : ""; if (nuvem.conta) gravarG(nuvem.conta); atualizarTopo(); } catch (e) {}
 }
 const assinatura = d => JSON.stringify(Object.assign({}, d, { atualizado: "" }));
 async function sincronizar() {
@@ -596,15 +624,13 @@ let modo = "hoje", diaSel = null, sessao = null;
 const app = document.getElementById("app");
 
 function aviso() {
-  if (PODE_GOOGLE) return avisoGoogle() + (NA_WEB ? "" : avisoLocal());
+  if (PODE_GOOGLE) return avisoGoogle();
   return avisoLocal();
 }
 function avisoGoogle() {
   const e = nuvem.estado;
-  if (e === "ok" || e === "salvando") return `<div class="aviso ok">☁ Progresso sincronizado com o seu Google Drive${nuvem.conta ? " (" + esc(nuvem.conta) + ")" : ""}${nuvem.ultima ? " · última vez às " + nuvem.ultima : ""}. Vale em qualquer computador ou celular. <button class="btn peq" data-acao="g-sair">Sair da conta</button></div>`;
-  if (e === "reconectar") return `<div class="aviso">☁ Sessão do Google expirada — suas respostas continuam salvas neste navegador. <button class="btn pri peq" data-acao="g-entrar">Reconectar ao Google</button></div>`;
-  if (e === "erro") return `<div class="aviso ruim">☁ ${esc(nuvem.msg || "Falha na sincronização.")} As respostas continuam salvas neste navegador. <button class="btn pri peq" data-acao="g-entrar">Tentar de novo</button></div>`;
-  if (e === "conectando") return `<div class="aviso">☁ Conectando ao Google…</div>`;
+  // conectado, reconectar ou erro: o status fica no topo, junto do e-mail (sem faixa na página)
+  if (e !== "fora" || lerG()) return "";
   return `<div class="aviso">Entre com sua conta Google para usar <b>o mesmo progresso em qualquer computador ou celular</b> (fica guardado numa pasta oculta do aplicativo no seu Drive). <button class="btn pri peq" data-acao="g-entrar">Entrar com Google</button></div>`;
 }
 function avisoLocal() {
@@ -1058,13 +1084,28 @@ document.addEventListener("keydown", e => {
   else if (e.key === "Enter") { const b = app.querySelector('[data-acao="corrigir"]:not([disabled]),[data-acao="proxima"]:not([disabled])'); if (b) b.click(); }
 });
 
-document.getElementById("nuvemBtn").addEventListener("click", () => {
-  if (nuvem.estado === "ok") { if (nuvem.token && Date.now() < nuvem.expira) sincronizar(); else renovarToken(); }
-  else if (nuvem.estado !== "conectando" && nuvem.estado !== "salvando") entrarGoogle();
+// conta no topo: e-mail abre o menu (sincronizar / sair); a linha de status reconecta ou sincroniza
+const menuConta = document.getElementById("contaMenu");
+const sincronizarJa = () => { if (nuvem.token && Date.now() < nuvem.expira) sincronizar(); else entrarGoogle(); };
+document.getElementById("contaEmail").addEventListener("click", ev => {
+  ev.stopPropagation();
+  const e = nuvem.estado;
+  if (e === "conectando") return;
+  if (e === "fora" && !lerG()) { entrarGoogle(); return; }
+  menuConta.hidden = !menuConta.hidden;
 });
+document.getElementById("contaStatus").addEventListener("click", () => { if (nuvem.estado !== "conectando" && nuvem.estado !== "salvando") sincronizarJa(); });
+menuConta.addEventListener("click", ev => {
+  const b = ev.target.closest("[data-m]"); if (!b) return;
+  menuConta.hidden = true;
+  if (b.dataset.m === "sair") sairGoogle(); else sincronizarJa();
+});
+document.addEventListener("click", ev => { if (!menuConta.hidden && !ev.target.closest("#contaBox")) menuConta.hidden = true; });
+document.addEventListener("keydown", ev => { if (ev.key === "Escape") menuConta.hidden = true; });
 if (PODE_GOOGLE) {
   carregarGIS().catch(() => {});                      // deixa pronto para o 1º clique (o Google exige um clique para abrir a janela de login)
-  if (lerG()) nuvem.estado = "reconectar";            // já entrou antes neste aparelho: basta 1 clique, sem nova autorização
+  const g = lerG();
+  if (g) { nuvem.estado = "reconectar"; if (g !== "1") nuvem.conta = g; }   // já entrou antes neste aparelho: basta 1 clique, sem nova autorização
   document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") agendarNuvem(); });   // traz o que foi feito em outro aparelho
 }
 render();
