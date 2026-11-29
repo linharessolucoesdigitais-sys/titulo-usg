@@ -197,6 +197,7 @@
 <script src="questoes/imagens03.js"></script>
 <script src="questoes/imagens04.js"></script>
 <script src="questoes/imagens05.js"></script>
+<script src="questoes/imagens06.js"></script>
 
 <script>
 "use strict";
@@ -463,7 +464,8 @@ async function iniciarPasta() {
 
 /* =================== questões e revisão espaçada =================== */
 const Q = {}; (window.QUESTOES || []).forEach(q => { Q[q.id] = q; });
-const questoesDoDia = data => (window.QUESTOES || []).filter(q => q.dia === data);
+// questões extras (extra: true) ficam ligadas ao resumo do tema, mas não entram na sessão do dia — só em simulados e treinos
+const questoesDoDia = data => (window.QUESTOES || []).filter(q => q.dia === data && !q.extra);
 const INTERVALOS = [1, 3, 7, 15];      // dias até cada revisão; acertou na última → sai da fila
 function revisoesPendentes(ate) { return Object.entries(dados.revisao).filter(([id, r]) => Q[id] && r.proxima <= ate).map(([id]) => id); }
 function registrar(id, escolha) {
